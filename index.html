@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Workouts</title>
+<meta name="theme-color" content="#2f4a22">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Workouts">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style id="look"></style>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body.modal-open{overflow:hidden}
+h1,h2,h3{margin:0;line-height:1.2}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation}
+p{margin:8px 0 0}
+.notch{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--hero1);z-index:20}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));outline:none}
+.wrap.withbar{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+header.hero{background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 100%);color:#fff;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.top{position:sticky;top:0;z-index:7}
+header.hero .in{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gear{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+.gear[aria-pressed="true"]{background:#fff;color:var(--hero1)}
+header.hero h1{font-size:1.45rem;color:#fff}
+header.hero p{margin:0;font-size:.92rem}
+nav.tabs{background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:820px;margin:0 auto;display:flex;gap:2px;padding:6px 8px}
+nav.tabs button{flex:1 1 auto;padding:10px 4px;border:0;background:transparent;border-radius:12px;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer;min-height:44px}
+nav.tabs button[aria-selected="true"]{background:var(--p600);color:var(--on-p)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,label.btn:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;box-shadow:var(--shadow)}
+.card.soft{background:var(--surface2);box-shadow:none}
+.card h2{font-size:1.35rem;margin-bottom:6px}
+.eyebrow{font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;color:var(--p600);font-weight:700}
+.muted{color:var(--muted)}.small{font-size:.92rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.stack{display:grid;gap:10px;margin-top:16px}
+.btn{border:0;background:var(--p600);color:var(--on-p);border-radius:14px;padding:12px 18px;font-weight:700;cursor:pointer;min-height:48px;text-align:center}
+.btn.big{padding:15px;font-size:1.1rem;min-height:56px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--p600);border:1.5px solid var(--p400)}
+.btn.small{padding:8px 14px;font-size:.92rem;min-height:44px}
+.btn.plain{background:transparent;color:var(--muted);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+label.btn{display:inline-flex;align-items:center;justify-content:center}
+.badge{display:inline-block;background:var(--p100);color:var(--p700);border-radius:999px;padding:3px 11px;font-size:.84rem;font-weight:700}
+.dots{display:flex;gap:6px}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--p500)}
+.dot.on{background:var(--p500)}
+.callout{border-left:4px solid var(--coral);background:var(--peach);color:var(--callout-ink);padding:10px 14px;border-radius:0 12px 12px 0;margin-top:12px;font-size:.98rem}
+ol.plain,ul.clean{margin:10px 0 0;padding-left:22px}
+ol.plain li,ul.clean li{margin:6px 0}
+.track{height:10px;background:var(--p100);border-radius:5px;overflow:hidden;margin-top:8px}
+.track i{display:block;height:100%;background:var(--p500);border-radius:5px;transition:width .5s}
+.stepbar{display:flex;gap:3px;margin-top:10px}
+.stepbar span{flex:1;height:6px;border-radius:3px;background:var(--p100)}
+.stepbar span.done{background:var(--p400)}.stepbar span.cur{background:var(--p700)}
+.card h2.exname{font-size:1.65rem;margin:14px 0 0}
+/* focus mode: only the current exercise */
+body.working .top,body.working #update{display:none}
+body.working .wrap{padding-top:env(safe-area-inset-top)}
+.focus{display:flex;flex-direction:column;min-height:calc(100vh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding-top:10px}
+.focus .mid{margin:auto 0;padding:18px 0;text-align:center}
+.focus .card h2.exname,.focus h2.exname.exname{font-size:2.1rem;margin-top:8px}
+.focus .amount{font-size:2.3rem;margin-top:12px}
+.focus .version{font-size:1.12rem;margin-top:14px}
+.focus .sets{justify-content:center;margin-top:18px}
+.focus .callout{text-align:left;margin-top:18px}
+.focus details{text-align:left;margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 16px}
+.focus details[open]{padding-bottom:14px}
+.focus dl.how{margin:0}.focus dl.how dt:first-child{margin-top:0}
+.gearlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding:0;list-style:none}
+.gearlist li{background:var(--p100);color:var(--p700);border-radius:999px;padding:5px 13px;font-weight:600;font-size:.94rem}
+.focus .gearlist{justify-content:center}
+.amount{font-family:Georgia,serif;font-size:1.75rem;font-weight:700;color:var(--p600);line-height:1.2;margin-top:10px}
+.version{font-weight:700;margin-top:8px}
+dl.how{margin:14px 0 0}
+dl.how dt{font-weight:700;color:var(--p600);font-size:.92rem;margin-top:12px}
+dl.how dd{margin:2px 0 0}
+dl.how dd::first-letter{text-transform:uppercase}
+.sets{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sets span{border:1.5px solid var(--p400);border-radius:999px;padding:4px 14px;font-weight:700;font-size:.92rem;color:var(--p700)}
+.sets span.on{background:var(--p600);border-color:var(--p600);color:var(--on-p)}
+.timer{font-family:Georgia,serif;font-size:3rem;font-weight:700;color:var(--p600);font-variant-numeric:tabular-nums;line-height:1.1}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:820px;margin:0 auto}
+.bar .main{display:flex;gap:8px;align-items:stretch}
+.bar .main .btn{min-height:56px}.bar .main .go{flex:1;font-size:1.08rem}
+.bar .side{width:56px;padding:0;font-size:1.5rem;flex:none}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.modal-back{position:fixed;inset:0;background:rgba(10,16,8,.6);display:flex;align-items:center;justify-content:center;z-index:30;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.modal{background:var(--surface);border-radius:20px;max-width:480px;width:100%;max-height:100%;overflow:auto;padding:22px;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
+.modal h2{font-size:1.45rem}
+.change{border-top:1px solid var(--line);padding:10px 0}
+.change b{display:block}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);padding:10px 18px;border-radius:16px;box-shadow:var(--shadow);z-index:40;font-weight:600;width:max-content;max-width:90vw;display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;min-height:44px}
+canvas.tree{display:block;width:100%;max-width:440px;margin:12px auto 0;aspect-ratio:360/420;border-radius:18px}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+.hist{border-top:1px solid var(--line);padding:12px 0}
+.hist:first-of-type{border-top:0}
+.seg2{display:flex;flex-wrap:wrap;background:var(--p100);border-radius:12px;padding:3px;gap:3px;margin-top:10px}
+.seg2 button{flex:1;border:0;background:transparent;padding:8px 10px;border-radius:9px;cursor:pointer;font-weight:600;min-height:44px}
+.seg2 button[aria-pressed="true"]{background:var(--surface);color:var(--p700);box-shadow:var(--shadow)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.swatch{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 6px;cursor:pointer;font-weight:600;min-height:44px}
+.swatch i{width:28px;height:28px;border-radius:50%}
+.swatch[aria-pressed="true"]{border-color:var(--p600);box-shadow:0 0 0 2px var(--p600) inset}
+.field{margin-top:14px}.field label{display:block;font-weight:600;margin-bottom:4px}
+input[type=date],select{width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:48px}
+input[type=checkbox]{accent-color:var(--p600);width:26px;height:26px;flex:none;margin:0}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}
+details{border-top:1px solid var(--line);margin-top:10px}
+summary{cursor:pointer;color:var(--p600);font-weight:700;padding:12px 0;min-height:44px}
+.tbl{border-top:1px solid var(--line);padding:10px 0}.tbl b{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.btn{transition:transform .08s}.btn:active{transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:360px){nav.tabs button{font-size:.82rem;padding:10px 2px}}
+
+</style>
+</head>
+<body>
+<div class="notch"></div>
+<div class="top">
+<header class="hero"><div class="in"><div><h1>Home Workouts</h1><p>Consistency over perfection.</p></div>
+<button class="gear" id="gear" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.1a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
+<nav class="tabs" aria-label="Sections"><div class="in" id="tabs" role="tablist"></div></nav>
+</div>
+<div id="update" class="wrap" style="padding-bottom:0" aria-live="polite"></div>
+<main class="wrap" id="app" tabindex="-1"></main>
+<div id="bar"></div>
+<div id="modal"></div>
+<div id="toast" aria-live="polite"></div>
+<noscript>This app needs JavaScript turned on.</noscript>
+<script>
+const PLAN={
+ warmup:[
+  {"name": "Rib-to-hip breathing", "how": "Lie on the back, knees bent, hands on the lower ribs. Breathe in through the nose. Exhale slowly until the ribs drop and the deep belly tightens.", "amount": "5 breaths"},
+  {"name": "Knee side-to-sides", "how": "Stay on the back with feet wider than hips. Let both knees drift a short way left, then right. Keep shoulders down.", "amount": "8 per side"},
+  {"name": "Half open book", "how": "Lie on one side, knees bent, arms straight ahead. Lift the top arm and turn the chest toward the ceiling. Stop there and return.", "amount": "6 per side"},
+  {"name": "Small cat-cow", "how": "On hands and knees, slowly round the back, then return to just past flat. Move the whole spine evenly.", "amount": "8"},
+  {"name": "Rock-back", "how": "On hands and knees with the mat folded under the knees, sit the hips back toward the heels. Stop before any knee pinch, then return.", "amount": "8"},
+  {"name": "Ankle rocks", "how": "Face a wall in a short split stance, hands on the wall. Glide the front knee over the toes with the heel down, then return.", "amount": "8 per side"},
+  {"name": "Dead bug heel taps", "how": "Lie on the back with knees over hips. Take about 3 seconds to lower one heel to the floor, then bring it back.", "amount": "5 per side"},
+  {"name": "Glute bridge, no band", "how": "Lie on the back with both feet flat. Squeeze the glutes, lift the hips and take about 3 seconds to lower.", "amount": "8"},
+  {"name": "Calf raises", "how": "Stand with a hand on the wall. Rise onto the balls of the feet, pause, then lower slowly.", "amount": "10"}
+ ],
+ ex:{
+  deadbug:{name:"Dead bug",
+   setup:"Lie on the back with arms pointing up. Lift the legs so the knees are over the hips and bent 90°.",
+   do:"Exhale and press the low back gently into the mat. Lower one leg with control, bring it back, then switch sides.",
+   feel:"deep belly, below the navel.",
+   avoid:"letting the low back arch. Lower the leg less if it does.",
+   levels:[["Keep the knee bent and tap the heel to the floor", "2 × 8 per side"],
+    ["Straighten the leg as it lowers, heel hovering", "2 × 10 per side"],
+    ["Lower the opposite arm overhead with the leg", "2 × 10 per side"],
+    ["Same as Level 3, with the light band around both feet", "2 × 12 per side"]]},
+  bridge:{name:"Glute bridge",
+   setup:"Lie on the back with knees bent and feet flat, hip-width apart, a few inches from the hips.",
+   do:"Exhale, squeeze the glutes and lift until shoulders, hips and knees form a line. Pause, then lower slowly.",
+   feel:"glutes. If the hamstrings cramp, move the heels closer.",
+   avoid:"lifting so high that the low back arches or the ribs flare.",
+   levels:[["No band", "2 × 8"],
+    ["Light band above the knees, press out gently", "2 × 10"],
+    ["Medium band, hold 3 seconds at the top", "3 × 10"],
+    ["No band. Slide one foot forward so the closer leg does most of the work", "3 × 12 per side"]]},
+  pushup:{name:"Push-up",
+   setup:"Place hands slightly wider than the shoulders on the surface. Step back until the body forms a straight line.",
+   do:"Lower the chest with elbows about 45° from the body. Push back up, then press the surface away so the shoulder blades spread.",
+   feel:"chest and back of the arms, then the sides of the ribs at the top.",
+   avoid:"sagging hips, shrugging or sinking between the shoulder blades.",
+   levels:[["Hands on a wall", "2 × 8"],
+    ["Hands on a kitchen counter", "2 × 10"],
+    ["Hands on a sturdy chair seat, chair back against a wall", "3 × 10"],
+    ["Hands on the floor. Lower from the toes for 3 seconds, set the knees down on the folded mat, then press up", "3 × 6, including the first try"]]},
+  legraise:{name:"Straight-leg raise",
+   setup:"Lie on the back with one knee bent, foot flat. Keep the other leg straight.",
+   do:"Tighten the straight leg’s thigh, then lift it to the height of the bent knee. Pause and lower slowly.",
+   feel:"front of the thigh.",
+   avoid:"arching the low back or pushing the knee backward past straight.",
+   levels:[["No band", "2 × 8 per side"],
+    ["Hold 3 seconds at the top", "2 × 10 per side"],
+    ["Hold 5 seconds at the top", "2 × 10 per side"],
+    ["Light band above the knees, normal pause", "2 × 12 per side"]]},
+  pullapart:{name:"Band pull-apart",
+   setup:"Sit or stand tall with the band around the wrists. Keep elbows bent at the sides, forearms forward and thumbs up.",
+   do:"Turn the hands outward against the band while drawing the shoulder blades gently together. Return slowly.",
+   feel:"back of the shoulders and between the shoulder blades.",
+   avoid:"shrugging, flaring the ribs or letting the band snap back.",
+   levels:[["Light band", "2 × 8"],
+    ["Light band, hold 3 seconds", "2 × 10"],
+    ["Medium band", "3 × 10"],
+    ["Medium band, hold 3 seconds", "3 × 12"]]},
+  sideplank:{name:"Side plank",
+   setup:"Place one forearm on the surface with the elbow directly under or level with the shoulder. Stack the hips.",
+   do:"Push the surface away and lift or hold the hips so the body forms a straight line. Breathe steadily.",
+   feel:"side of the waist closest to the floor or wall.",
+   avoid:"sinking into the shoulder or rolling the chest forward.",
+   levels:[["Standing, forearm on a wall, feet a step away", "2 × 10 sec per side"],
+    ["On the floor, knees bent, hips lifted", "2 × 15 sec per side"],
+    ["Same as Level 2, with the top leg lifted slightly", "2 × 20 sec per side"],
+    ["Legs straight, top foot on the floor in front of the bottom foot", "2 × 30 sec per side"]]},
+  sitstand:{name:"Sit-to-stand",
+   setup:"Put the chair back against a wall. Sit near the front edge with feet hip-width apart, slightly behind the knees.",
+   do:"Lean forward and push through the whole foot to stand. Reach the hips back and sit down slowly.",
+   feel:"front of the thighs and glutes.",
+   avoid:"dropping into the chair or letting the knees cave inward.",
+   levels:[["Firm cushion on the chair to raise the seat", "2 × 8"],
+    ["Standard chair", "2 × 10"],
+    ["Light band above the knees, 3 seconds to lower", "3 × 10"],
+    ["Medium band, 3 seconds to lower, tap the seat without resting", "3 × 12"]]},
+  hinge:{name:"Hip hinge",
+   setup:"Stand about 6 inches in front of a wall, facing away, with feet hip-width apart and knees soft.",
+   do:"Push the hips straight back until they touch the wall. Keep the back flat, then squeeze the glutes to stand.",
+   feel:"back of the thighs and glutes.",
+   avoid:"rounding the back or turning it into a squat.",
+   levels:[["Hips to the wall, about 6 inches away", "2 × 8"],
+    ["Stand about 10 inches from the wall", "2 × 10"],
+    ["One foot half a step back on its toes, most weight on the front foot", "2 × 10 per side"],
+    ["Face the wall, fingertips on it. Hinge on one leg as the other reaches back", "3 × 12 per side"]]},
+  row:{name:"Bow-and-arrow row",
+   setup:"Sit or stand tall. Hold one end of the band in each hand at chest height, front arm half-bent.",
+   do:"Keep the front hand still. Pull the other elbow straight back until the hand nears the ribs, then return slowly.",
+   feel:"mid-back, beside the shoulder blade of the pulling arm.",
+   avoid:"twisting the ribs, shrugging or pulling the elbow far behind the body.",
+   levels:[["Light band", "2 × 8 per side"],
+    ["Light band, hold 3 seconds", "2 × 10 per side"],
+    ["Medium band", "2 × 10 per side"],
+    ["Heavy band, or medium if the ribs twist", "2 × 12 per side"]]},
+  clam:{name:"Clamshell",
+   setup:"Lie on one side with hips stacked, knees bent and feet together. Rest the head on the lower arm.",
+   do:"Keep the feet touching and open the top knee. Pause, then close slowly.",
+   feel:"side and back of the top glute.",
+   avoid:"rolling the hips backward to open wider.",
+   levels:[["No band", "2 × 8 per side"],
+    ["Light band above the knees", "2 × 10 per side"],
+    ["Medium band above the knees", "2 × 10 per side"],
+    ["Heavy band above the knees", "2 × 12 per side"]]},
+  birddog:{name:"Bird dog",
+   setup:"On hands and knees, mat folded under the knees. Hands under shoulders, knees under hips, elbows soft.",
+   do:"Exhale and reach one leg straight back without moving the hips. Pause, return, then switch sides.",
+   feel:"deep belly and the glute of the moving leg.",
+   avoid:"arching the back or tipping the hips to lift higher.",
+   levels:[["Slide the toes back along the floor", "2 × 8 per side"],
+    ["Lift the leg to hip height", "2 × 10 per side"],
+    ["Reach the opposite arm forward with the leg", "2 × 10 per side"],
+    ["Same as Level 3, hold 5 seconds", "2 × 12 per side"]]},
+  frontplank:{name:"Front plank",
+   setup:"Place hands or forearms on the surface under the shoulders. Step or slide back into a straight line.",
+   do:"Push the surface away, squeeze the glutes and draw the ribs toward the hips. Breathe steadily.",
+   feel:"the whole front of the belly.",
+   avoid:"sagging hips, locked elbows or sinking between the shoulder blades.",
+   levels:[["Hands on a kitchen counter", "2 × 10 sec"],
+    ["Hands on a sturdy chair seat, chair back against a wall", "2 × 15 sec"],
+    ["Floor, on forearms and knees", "3 × 20 sec"],
+    ["Floor, on forearms and toes", "3 × 30 sec"]]},
+  sideleg:{name:"Side leg raise and side step",
+   setup:"Stand tall with feet under the hips and knees soft. Rest a hand on the wall for Levels 1–2.",
+   do:"Move one leg out to the side, toes forward, then return slowly. For side steps, bend slightly at the hips and step sideways with control.",
+   feel:"side of the glutes, on both legs.",
+   avoid:"leaning the body or letting the knees cave inward.",
+   levels:[["Side leg raise, no band", "2 × 8 per side"],
+    ["Side leg raise, light band above the knees", "2 × 10 per side"],
+    ["Side steps, light band above the knees", "2 × 10 steps each way"],
+    ["Side steps, medium band above the knees", "2 × 12 steps each way"]]},
+  wraise:{name:"Prone W raise",
+   setup:"Lie face down with the forehead on a folded towel. Bend the elbows so arms and body form a W.",
+   do:"Draw the shoulder blades gently back and down. Lift the arms about an inch, pause, then lower.",
+   feel:"mid-back, between and below the shoulder blades.",
+   avoid:"lifting the chest, squeezing hard or tightening the neck.",
+   levels:[["Arms stay on the floor, move only the shoulder blades", "2 × 8"],
+    ["Lift the arms an inch", "2 × 10"],
+    ["Lift and hold 3 seconds", "3 × 10"],
+    ["Lift, reach the arms forward into a Y, return to the W, lower", "3 × 12"]]},
+  wallsit:{name:"Wall sit",
+   setup:"Lean the back against a wall with feet hip-width apart, about two feet forward.",
+   do:"Slide down to the listed depth and hold. Push through the whole foot, breathe, then slide back up.",
+   feel:"front of the thighs.",
+   avoid:"knees caving inward or going deep enough to cause more than mild pain.",
+   levels:[["Slide down about a quarter of the way to chair height", "3 × 20 sec"],
+    ["Same depth, light band above the knees", "3 × 30 sec"],
+    ["About halfway to chair height, light band", "4 × 30 sec"],
+    ["About halfway to chair height, medium band", "4 × 40 sec"]]}
+ },
+ workouts:{
+  A:{focus:"glutes and front core",ex:["deadbug", "bridge", "pushup", "legraise", "pullapart"],finishFocus:"hips and hamstrings",finish:[
+   {"name": "Standing hip flexor stretch", "how": "Stand in a split stance, hand on the wall. Bend both knees slightly, squeeze the back glute and tuck the hips under. Feel the front of the back hip.", "amount": "2 × 30 sec per side"},
+   {"name": "Figure-four", "how": "Lie on the back. Cross one ankle over the other thigh and draw the legs in gently. Feel the glute. Skip it if the knee hurts.", "amount": "2 × 30 sec per side"},
+   {"name": "Active hamstring stretch", "how": "Lie on the back and hold behind one thigh. Slowly straighten the knee until a mild stretch, then bend it.", "amount": "8 per side"},
+   {"name": "Supported child’s pose", "how": "Kneel on the folded mat, pillow between hips and heels. Rest the chest forward, arms relaxed.", "amount": "5 slow breaths"},
+   {"name": "Rib-to-hip breathing", "how": "Repeat the first warm-up move.", "amount": "1 minute"}]},
+  B:{focus:"legs and side core",ex:["sideplank", "sitstand", "hinge", "row", "clam"],finishFocus:"ankles, thighs and low back",finish:[
+   {"name": "Wall calf stretch", "how": "Hands on the wall, one leg back. Keep that knee straight and heel down, then lean in.", "amount": "2 × 30 sec per side"},
+   {"name": "Side-lying thigh stretch", "how": "Lie on one side and draw the top heel back gently by hand. Keep hips stacked. Stop short of pain below the kneecap.", "amount": "2 × 30 sec per side"},
+   {"name": "Inner-thigh rock-back", "how": "On hands and knees with the mat folded, straighten one leg to the side. Rock the hips back slowly and return.", "amount": "8 per side"},
+   {"name": "Pelvic tilts", "how": "Lie on the back, knees bent. Flatten the low back into the mat, then relax to neutral.", "amount": "10"},
+   {"name": "Rib-to-hip breathing", "how": "Repeat the first warm-up move.", "amount": "1 minute"}]},
+  C:{focus:"back and full-body control",ex:["birddog", "frontplank", "sideleg", "wraise", "wallsit"],finishFocus:"upper back, shoulders and hips",finish:[
+   {"name": "Wall slides", "how": "Stand with the back on a wall, elbows bent. Slide the arms up and down only as far as the ribs stay down.", "amount": "2 × 8"},
+   {"name": "Shoulder-blade wall press", "how": "Hands on the wall, arms straight but not locked. Let the shoulder blades come together slightly, then push the wall away.", "amount": "2 × 8"},
+   {"name": "Wall chest stretch", "how": "Forearm on the wall, elbow below shoulder height. Turn away until a mild stretch across the chest.", "amount": "2 × 20 sec per side"},
+   {"name": "Standing hip circles", "how": "Hand on the wall, lift one bent knee and draw slow, small circles.", "amount": "4 each way per side"},
+   {"name": "Neck turns", "how": "Sit tall and look slowly left, then right, in an easy range.", "amount": "6 per side"},
+   {"name": "Rib-to-hip breathing", "how": "Repeat the first warm-up move.", "amount": "1 minute"}]}
+ }
+};
+
+/* How-To text where a level differs from the general description */
+const HOWTO={"hinge": {"2": {"setup": "Stand about 10 inches in front of a wall, facing away, with feet hip-width apart and knees soft."}, "3": {"setup": "Stand in front of a wall, facing away, knees soft. Move one foot half a step back, on its toes, and keep most of your weight on the front foot."}, "4": {"setup": "Face a wall with your fingertips on it, feet hip-width apart and knees soft.", "do": "Shift your weight onto one leg. Push the hips straight back as the other leg reaches behind you. Keep the back flat, then squeeze the glutes to stand."}}, "sideleg": {"1": {"setup": "Stand tall with feet under the hips and knees soft. Rest a hand on the wall.", "do": "Move one leg out to the side, toes forward, then return slowly."}, "2": {"setup": "Stand tall with feet under the hips and knees soft. Rest a hand on the wall.", "do": "Move one leg out to the side, toes forward, then return slowly."}, "3": {"setup": "Stand tall with feet under the hips and knees soft.", "do": "Bend slightly at the hips and step sideways with control, toes forward."}, "4": {"setup": "Stand tall with feet under the hips and knees soft.", "do": "Bend slightly at the hips and step sideways with control, toes forward."}}, "wraise": {"1": {"do": "Keep the arms on the floor. Draw the shoulder blades gently back and down, pause, then relax."}, "4": {"do": "Draw the shoulder blades gently back and down. Lift the arms about an inch, reach them forward into a Y, return to the W, then lower."}}, "pushup": {"4": {"do": "Lower the chest for 3 seconds with elbows about 45° from the body. Set the knees down, press back up, then press the floor away so the shoulder blades spread. Straighten the legs again for the next rep."}}};
+
+/* ---------- Dates (always the phone's local calendar day) ---------- */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{ const d=parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/86400000);
+const mondayOf=s=>addDays(s,-((parse(s).getDay()+6)%7));
+
+/* ---------- Rules ----------
+   Nothing about progress is stored except the log itself. replay() works out the level, count, versions and
+   swaps from the log every time, so correcting or deleting an entry always gives the right result. */
+const LEVELS=[null,
+ {name:'Reconnect',need:9,days:35,rest:45,left:'4 or more'},
+ {name:'Build',need:12,days:42,rest:45,left:'3 or more'},
+ {name:'Strengthen',need:12,days:42,rest:30,left:'2–3'},
+ {name:'Lifting-ready',need:12,days:42,rest:30,left:'2'}];
+const EX_IDS=Object.keys(PLAN.ex);
+/* First try of a new version uses the amount from the version below, except where a set amount is given here. */
+const FIRST_TRY={pushup4:'3 × 6',bridge4:'2 × 10 per side'};
+/* Swaps. first = first change, then = if it still hurts. use: another version or exercise to show instead. */
+const KNEE={id:'knee',label:'Knee',first:{text:'Higher seat or shallower depth'},then:{text:'Straight-leg raise, at your current level',use:'legraise'}};
+const RIB_ARMS={id:'rib',label:'Ribs',first:{text:'Lighter band or smaller range'},then:{text:'Prone W raise, Level 1 version (arms stay on the floor)',use:'wraise',v:1}};
+const RIB_FRONT={id:'rib',label:'Ribs',first:{text:'Go back to the Level 1 version',v:1},then:{text:'Skip it and do 5 slow rib-to-hip breaths',breaths:true}};
+const NECK={id:'neck',label:'Neck tension',first:{text:'Folded towel under the head or forehead'},then:{text:'Smaller range'}};
+const BACK={id:'back',label:'Low back',first:{text:'Lower the hips slightly and exhale fully'},then:{text:'Go back one version',back:true}};
+const SWAPS={sitstand:[KNEE],wallsit:[KNEE],
+ birddog:[{id:'knee',label:'Knee pressure',first:{text:'Fold the mat twice or add a pillow'},then:{text:'Dead bug, at your current level',use:'deadbug'}}],
+ pushup:[RIB_FRONT],frontplank:[RIB_FRONT,BACK],
+ sideplank:[{id:'rib',label:'Ribs',first:{text:'Go back to the wall version',v:1},then:{text:'Clamshell, one extra set',use:'clam',sets:1}}],
+ pullapart:[RIB_ARMS],row:[RIB_ARMS],wraise:[RIB_ARMS,NECK],deadbug:[NECK],bridge:[BACK]};
+const problem=(id,p)=>(SWAPS[id]||[]).find(x=>x.id===p)||null;
+
+function parseAmount(a){ const m=/^(\d+) × (\d+)(.*)$/.exec(a.replace(/,.*$/,'')); return {sets:+m[1],n:+m[2],tail:m[3]}; }
+const amountText=a=>a.sets+' × '+a.n+a.tail;
+
+function freshState(){
+  const ex={}; EX_IDS.forEach(id=>ex[id]={v:1,tried:{},last:[],swap:null,retry:null,strikes:0,other:0,clinician:false,painRun:0});
+  return {level:1,count:0,start:null,drop:0,complete:false,finished:false,ex,total:0,mobility:0,letter:null,lastWorkout:null,lastActivity:null,longest:0,weeks:{},badDays:[],shorts:[]};
+}
+const nextLetter=st=>st.letter?'ABC'[('ABC'.indexOf(st.letter)+1)%3]:'A';
+/* Longest inactive stretch since the last workout. A mobility-only day counts as activity for up to 14 days after
+   the last workout. Beyond that, the gap is simply the days since the last workout. */
+function gapDays(st,date){ if(!st.lastWorkout) return 0; const since=daysBetween(st.lastWorkout,date); return since>14?since:Math.max(st.longest,daysBetween(st.lastActivity,date)); }
+
+/* Apply the gap rules and the time window at the start of a workout. Returns what happened. */
+function arrive(st,date){
+  const gap=gapDays(st,date), was=st.level, r={gap,kind:null,fewer:0,windowEnded:false};
+  const forget=()=>EX_IDS.forEach(id=>{ st.ex[id].last=[]; });
+  if(gap>28){ r.kind='restart'; st.level=1; st.count=0; st.start=null; st.drop=0; st.complete=false; forget(); EX_IDS.forEach(id=>{ st.ex[id].v=1; st.ex[id].tried={}; }); }
+  else if(gap>=15){ r.kind=was>1?'drop':'recount'; st.count=0; st.start=null; st.complete=false; forget(); if(was>1) st.drop=3; }
+  else if(gap>=8){ r.kind='fewer'; r.fewer=1; }
+  if(st.count>0&&!st.complete&&daysBetween(st.start,date)>=LEVELS[st.level].days){ st.count=0; st.start=null; r.windowEnded=true; }
+  return r;
+}
+const workLevel=st=>st.drop?Math.max(1,st.level-1):st.level;
+const workVersion=(st,id)=>st.drop?Math.max(1,st.ex[id].v-1):st.ex[id].v;
+
+function applyResult(st,id,r){
+  const x=st.ex[id], bad=r.pain==='too';
+  x.painRun=r.pain==='none'?0:x.painRun+1; // sessions in a row with any pain on this exercise
+  if(r.swap&&x.swap){
+    const p=problem(id,x.swap.p), c=x.swap.stage===1?p.first:p.then;
+    if(r.hard&&!c.use&&!c.breaths) x.v=Math.max(1,x.v-1);
+    if(bad){ if(x.swap.stage===1) x.swap.stage=2; else x.clinician=true; x.swap.left=2; }
+    else if(!x.swap.keep&&--x.swap.left<=0){ x.v=Math.max(1,Math.min(x.v,x.swap.from-1)); x.retry={p:x.swap.p,stage:x.swap.stage,from:x.swap.from}; x.swap=null; x.last=[]; }
+    return;
+  }
+  x.tried[r.v||workVersion(st,id)]=1;
+  if(bad&&problem(id,r.p)){
+    const again=x.retry&&x.retry.p===r.p; x.strikes=again?x.strikes+1:0;
+    x.swap={p:r.p,stage:again?x.retry.stage:1,from:again?x.retry.from:x.v,left:2,keep:x.strikes>=2};
+    if(x.swap.keep) x.clinician=true;
+    x.retry=null; x.last=[0];
+  } else if(bad){ x.v=Math.max(1,x.v-1); x.other++; if(x.other>=3) x.clinician=true; x.last=[0]; }
+  else if(r.hard){ x.v=Math.max(1,x.v-1); x.last=[0]; }
+  else { x.strikes=0; x.retry=null; if(st.drop) return;
+    x.last=x.last.concat(1).slice(-2);
+    if(passedTwice(x)){ x.other=0; x.clinician=false; if(x.v<st.level){ x.v++; x.last=[]; } } }
+}
+const passedTwice=x=>x.last.length===2&&x.last[0]===1&&x.last[1]===1;
+
+function applyEntry(st,e){
+  const touch=()=>{ if(st.lastActivity) st.longest=Math.max(st.longest,daysBetween(st.lastActivity,e.date)); st.lastActivity=e.date; };
+  if(e.kind==='retry'){ const x=st.ex[e.exercise]; if(x.swap) x.v=Math.max(1,Math.min(x.v,x.swap.from-1)); x.swap=x.retry=null; x.strikes=x.other=x.painRun=0; x.clinician=false; return; } // cleared to try it again
+  if(e.kind==='mobility'){ st.mobility++; if(st.lastWorkout) touch(); return; }
+  arrive(st,e.date);
+  const wk=mondayOf(e.date), counts=(st.weeks[wk]||0)<3; // a fourth workout never counts toward the level
+  Object.entries(e.ex).forEach(([id,r])=>{ if(r.pain==='too') st.badDays.push(e.date); applyResult(st,id,r); });
+  st.total++; st.weeks[wk]=(st.weeks[wk]||0)+1; st.letter=e.letter; st.shorts=st.shorts.concat(!!e.short).slice(-2);
+  st.lastWorkout=st.lastActivity=e.date; st.longest=0;
+  if(st.drop){ st.drop--; return; }
+  if(!counts||st.complete) return;
+  st.start=st.start||e.date; st.count++;
+  if(st.count<LEVELS[st.level].need) return;
+  if(st.level===4){ st.complete=st.finished=true; return; }
+  st.level++; st.count=0; st.start=null;
+  EX_IDS.forEach(id=>{ const x=st.ex[id]; if(x.v<st.level&&passedTwice(x)){ x.v++; x.last=[]; } });
+}
+const inOrder=log=>log.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts);
+function replay(log){ const st=freshState(); inOrder(log).forEach(e=>applyEntry(st,e)); return st; }
+
+/* ---------- Weekly limits ---------- */
+function fourthAllowed(st,date){
+  const w=mondayOf(date), one=addDays(w,-7), two=addDays(w,-14), n=k=>st.weeks[k]||0;
+  return st.level>=3&&!st.drop&&n(w)===3&&n(one)===3&&n(two)>=3&&!st.badDays.some(d=>d>=two);
+}
+function canStart(st,date){
+  const n=st.weeks[mondayOf(date)]||0, since=st.lastWorkout?daysBetween(st.lastWorkout,date):99;
+  if(since<=0) return {ok:false,why:'today'};
+  if(n>=4||(n===3&&!fourthAllowed(st,date))) return {ok:false,why:'week'};
+  if(since===1&&!(n===3&&(st.letter==='A'||nextLetter(st)==='A'))) return {ok:false,why:'space'};
+  return {ok:true,fourth:n===3};
+}
+/* First day a regular (not optional fourth) workout can be done */
+function nextOpenDay(st,date){ for(let d=addDays(date,1),i=0;i<15;i++,d=addDays(d,1)){ const c=canStart(st,d); if(c.ok&&!c.fourth) return d; } return addDays(date,1); }
+const shortAllowed=st=>!st.shorts.includes(true); // no more than one in any three workouts
+
+/* ---------- What to do for one exercise today ---------- */
+function amountFor(st,id,v){
+  const own=parseAmount(PLAN.ex[id].levels[v-1][1]);
+  if(v===1||st.ex[id].tried[v]) return Object.assign(own,{first:false});
+  const set=FIRST_TRY[id+v]; if(set){ const a=parseAmount(set); return Object.assign(a,{first:a.sets!==own.sets||a.n!==own.n}); }
+  const below=parseAmount(PLAN.ex[id].levels[v-2][1]); return {sets:below.sets,n:below.n,tail:own.tail,first:below.sets!==own.sets||below.n!==own.n};
+}
+function prescribe(st,id,opt){
+  const x=st.ex[id], v=workVersion(st,id); let show=id, sv=v, change=null, sets=null, breaths=false;
+  if(x.swap){ const p=problem(id,x.swap.p), c=x.swap.stage===1?p.first:p.then; change=c.text; breaths=!!c.breaths; sets=c.sets||null;
+    if(c.use){ show=c.use; sv=c.v||Math.min(workLevel(st),workVersion(st,c.use)); } else if(c.v) sv=c.v; else if(c.back) sv=Math.max(1,v-1); }
+  const a=amountFor(st,show,sv); if(sets) a.sets=sets;
+  if(opt.short) a.sets=1; else if(opt.fewer) a.sets=Math.max(1,a.sets-opt.fewer);
+  return {id,show,v:sv,sets:a.sets,n:a.n,tail:a.tail,first:a.first&&!breaths,change,breaths,swap:!!x.swap,clinician:x.clinician,painNote:x.painRun>=3,retry:!!x.retry};
+}
+/* The full plan for a workout started on this date */
+function planWorkout(log,date,short){
+  const st=replay(log), info=arrive(st,date), letter=nextLetter(st);
+  return {st,info,letter,level:workLevel(st),items:PLAN.workouts[letter].ex.slice(0,short?2:5).map(id=>prescribe(st,id,{short,fewer:info.fewer}))};
+}
+
+/* ---------- What each version needs (indexes 0-3 are versions 1-4) ---------- */
+const MAT='Yoga mat',WALL='Wall',CHAIR='Sturdy chair',COUNTER='Kitchen counter',LB='Light loop band',MB='Medium loop band',HB='Heavy loop band',TOWEL='Folded towel',PILLOW='Pillow',CUSHION='Firm cushion';
+const NEEDS={deadbug:[[MAT],[MAT],[MAT],[MAT,LB]],bridge:[[MAT],[MAT,LB],[MAT,MB],[MAT]],pushup:[[WALL],[COUNTER],[CHAIR,WALL],[MAT]],legraise:[[MAT],[MAT],[MAT],[MAT,LB]],pullapart:[[LB],[LB],[MB],[MB]],
+ sideplank:[[WALL],[MAT],[MAT],[MAT]],sitstand:[[CHAIR,WALL,CUSHION],[CHAIR,WALL],[CHAIR,WALL,LB],[CHAIR,WALL,MB]],hinge:[[WALL],[WALL],[WALL],[WALL]],row:[[LB],[LB],[MB],[HB]],clam:[[MAT],[MAT,LB],[MAT,MB],[MAT,HB]],
+ birddog:[[MAT],[MAT],[MAT],[MAT]],frontplank:[[COUNTER],[CHAIR,WALL],[MAT],[MAT]],sideleg:[[WALL],[WALL,LB],[LB],[MB]],wraise:[[MAT,TOWEL],[MAT,TOWEL],[MAT,TOWEL],[MAT,TOWEL]],wallsit:[[WALL],[WALL,LB],[WALL,LB],[WALL,MB]]};
+const SWAP_NEEDS={'Folded towel under the head or forehead':[TOWEL],'Fold the mat twice or add a pillow':[PILLOW],'Higher seat or shallower depth':[CUSHION]};
+const needsFor=q=>q.breaths?[MAT]:[...new Set(NEEDS[q.show][q.v-1].concat(SWAP_NEEDS[q.change]||[]))].filter(x=>!(q.id==='wallsit'&&x===CUSHION));
+const ORDER=[MAT,WALL,CHAIR,COUNTER,LB,MB,HB,CUSHION,TOWEL,PILLOW];
+const needsAll=(letter,items)=>{ const s=new Set([MAT,WALL,...(letter==='A'?[PILLOW]:[]),...items.flatMap(needsFor)]); return ORDER.filter(x=>s.has(x)); };
+
+/* ---------- MAGNOLIA: new Magnolia(canvas).draw(g), g = workouts done; fractions animate ----------
+   Growth rules, as in a real tree:
+   - Only the tips grow. A branch stays at the height where it formed and gets longer.
+   - The trunk gets taller at the top and thicker with age. Low branches are oldest and longest.
+   - Side shoots fill in over time, so a sapling is sparse and an older tree is dense.
+   - Young shoots open small and coppery, then turn dark green. Flowers come only once it matures. */
+class Magnolia {
+  constructor(canvas) {
+    this.c = canvas; this.ctx = canvas.getContext('2d');
+    this.W = 360; this.H = 420; this.ground = 384; this.full = 322; this.half = 112;
+    let s = 20261;
+    this.rand = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    this.sprites(); this.build();
+  }
+  height(g) { return g <= 33 ? .085 + .855 * Math.pow(g / 33, .92) : .94 + .06 * (g - 33) / 12; }
+  profile(h) {
+    const p = [[0, .7], [.12, .9], [.28, 1], [.45, .93], [.62, .74], [.78, .5], [.9, .27], [1, .05]];
+    if (h >= 1) return .05;
+    for (let i = 1; i < p.length; i++) if (h <= p[i][0]) { const [a, x] = p[i - 1], [b, y] = p[i]; return x + (y - x) * (h - a) / (b - a); }
+  }
+  sprites() {
+    const make = (base, light, rib) => {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 30; const x = c.getContext('2d');
+      const shape = () => { x.beginPath(); x.moveTo(2, 15); x.bezierCurveTo(16, -1, 44, 0, 62, 15); x.bezierCurveTo(44, 30, 16, 31, 2, 15); };
+      shape(); x.fillStyle = base; x.fill(); x.save(); x.clip();
+      x.fillStyle = light; x.beginPath(); x.moveTo(6, 14); x.bezierCurveTo(20, 2, 44, 3, 60, 14); x.bezierCurveTo(42, 9, 22, 9, 6, 14); x.fill(); x.restore();
+      x.strokeStyle = rib; x.lineWidth = 1.4; x.beginPath(); x.moveTo(3, 15); x.lineTo(59, 15); x.stroke();
+      shape(); x.strokeStyle = 'rgba(12,20,8,.45)'; x.lineWidth = 1.4; x.stroke(); return c;
+    };
+    this.green = [
+      make('#151c0b', '#1d2710', '#262f14'), make('#1d280f', '#2a3815', '#3a431b'),
+      make('#283714', '#3b4c1c', '#525a26'), make('#334418', '#506127', '#6d7033'),
+      make('#42531e', '#7c8745', '#8f8d4c')];
+    this.copper = [make('#6f3a16', '#8a4d1f', '#a5672f'), make('#8f4f1d', '#ae6a2b', '#c98a47'), make('#a9632a', '#c98842', '#dda766')];
+  }
+  build() {
+    const r = this.rand, W = [];
+    const ys = [];
+    while (ys.length < 800) { const y = .015 + .975 * r(); if (r() < this.profile(y) + .1) ys.push(y); }
+    ys.sort((p, q) => p - q);
+    for (let i = 0; i < 800; i++) {
+      const y = ys[i], a = i * 2.39996 + (r() - .5) * .5;
+      const q = r() < .66 ? .9 + r() * .13 : .5 + r() * .38;
+      const leaves = [], m = 6 + Math.floor(r() * 3);
+      for (let j = 0; j < m; j++) leaves.push({ o: (j + (r() - .5) * .6) / m, l: .75 + r() * .4, w: .75 + r() * .4, t: r() });
+      W.push({ y, a, q, z: Math.sin(a) * q, born: Math.max(y, i % 13 === 0 ? y : r() * .97), leaves, tone: r(),
+        limb: i % 13 === 0, copper: r() < (.07 + .6 * Math.pow(y, 1.6) + (Math.abs(Math.cos(a)) > .8 ? .14 : 0)) * (q > .85 ? 1 : .3), len: 12.5 + r() * 3 });
+    }
+    W.sort((p, q) => p.z - q.z); this.shoots = W;
+    const spots = [[-.28, .44], [.2, .62], [-.12, .82], [.42, .28], [-.62, .32], [.12, .26], [.5, .6], [-.42, .1], [.3, .8], [.76, .3], [-.36, .62], [.34, .06], [-.02, .5], [.56, .44], [-.1, .13], [-.5, .5]];
+    const used = new Set();
+    this.flowers = spots.map(([sx, sy], i) => {
+      let best, bd = 9;
+      W.forEach(w => { if (w.z < .25 || used.has(w)) return; const p = this.place(w, 1), d = Math.hypot((p.x - 180) / this.half - sx, (this.ground - p.y) / this.full - sy); if (d < bd) { bd = d; best = w; } });
+      used.add(best); return { w: best, i, rot: r() * 6.28, size: 9.5 + r() * 2 };
+    });
+  }
+  place(w, h) {
+    const reach = this.profile(w.y / h) * this.half * Math.pow(h, 1.08) * w.q, rise = -.04 + .5 * Math.min(1, w.y * 1.5);
+    const by = this.ground - w.y * this.full;
+    return { x: 180 + reach * Math.cos(w.a), y: Math.min(this.ground - 5, by - reach * rise * .75 - w.z * -5), by, reach };
+  }
+  draw(g) {
+    const dpr = Math.min(3, window.devicePixelRatio || 1), k = this.c.clientWidth / this.W * dpr;
+    const cw = Math.round(this.W * k), ch = Math.round(this.H * k);
+    if (this.c.width !== cw || this.c.height !== ch) { this.c.width = cw; this.c.height = ch; }
+    const x = this.ctx, h = this.height(g), gy = this.ground, F = this.full;
+    x.setTransform(k, 0, 0, k, 0, 0);
+    x.fillStyle = '#d9e8ee'; x.fillRect(0, 0, this.W, this.H);
+    x.fillStyle = '#8fae62'; x.beginPath(); x.moveTo(0, 372); x.quadraticCurveTo(180, 356, 360, 372); x.lineTo(360, 420); x.lineTo(0, 420); x.fill();
+    x.fillStyle = '#6b4636'; x.beginPath(); x.ellipse(180, gy + 5, 30 + 82 * h, 7 + 9 * h, 0, 0, 7); x.fill();
+    x.fillStyle = 'rgba(30,20,14,.35)'; x.beginPath(); x.ellipse(182, gy + 3, 8 + 88 * h, 2 + 7 * h, 0, 0, 7); x.fill();
+
+    const top = gy - h * F, wide = 1.4 + 12 * Math.pow(h, 1.25), live = [];
+    for (const w of this.shoots) if (h > w.born && !(h > .6 && w.z < -.35 && Math.abs(Math.cos(w.a)) < .75)) { const p = this.place(w, h); p.w = w; p.age = Math.min(1, (h - w.born) / .075); live.push(p); }
+    const wood = p => {
+      x.strokeStyle = p.w.z < 0 ? '#3b2f25' : '#56463a'; x.lineCap = 'round';
+      x.lineWidth = Math.max(.7, Math.min(3.2, wide * .28 * (1.05 - p.w.y / h) + .5)) * (.4 + .6 * p.age);
+      const ex = 180 + (p.x - 180) * p.age, ey = p.by + (p.y - p.by) * p.age;
+      x.beginPath(); x.moveTo(180, p.by); x.quadraticCurveTo(180 + (ex - 180) * .55, p.by - (p.by - ey) * .2, ex, ey); x.stroke();
+    };
+    let trunkDone = false;
+    live.forEach(p => { if (p.w.z < 0 && (p.w.limb || h < .3)) wood(p); });
+    const inside = Math.max(0, Math.min(1, (h - .22) / .3));
+    if (inside) { trunk(); trunkDone = false; }
+    this.shade(x, h);
+    function trunk() {
+      x.fillStyle = '#6a5a4b'; x.beginPath(); x.moveTo(180 - wide * .75, gy + 3); x.quadraticCurveTo(180 - wide * .45, gy - 12 * h, 180 - .6, top);
+      x.lineTo(180 + .6, top); x.quadraticCurveTo(180 + wide * .45, gy - 12 * h, 180 + wide * .75, gy + 3); x.fill();
+      live.forEach(p => { if (p.w.z >= 0 && (p.w.limb || h < .3)) wood(p); }); trunkDone = true;
+    }
+    for (const p of live) { if (!trunkDone && p.w.z >= 0) { x.globalAlpha = 1 - inside; trunk(); x.globalAlpha = 1; } this.shoot(x, p, h); }
+    if (!trunkDone && !inside) trunk();
+    this.crown(x, 180, top, h, g);
+    for (const f of this.flowers) {
+      if (h <= f.w.born) continue; const p = this.place(f.w, h);
+      const at = f.i < 12 ? 33 + f.i : 45 + f.i - 12, open = Math.max(0, Math.min(1, g - at)), bud = Math.max(0, Math.min(1, g - at + 2));
+      if (bud > 0) this.flower(x, p.x, p.y, f, open, bud);
+    }
+  }
+  shade(x, h) { /* dark inside of the canopy, fades in as the tree fills out */
+    const o = Math.max(0, Math.min(1, (h - .22) / .3)); if (!o) return;
+    x.save(); x.globalAlpha = o; x.fillStyle = '#141a0b'; x.beginPath();
+    for (let i = 0; i <= 60; i++) { const s = i <= 30 ? 1 : -1, t = i <= 30 ? i / 30 : (60 - i) / 30, y = .03 + t * .93, r = this.profile(y) * this.half * Math.pow(h, 1.08) * (.8 + .06 * Math.sin(i * 2.7)); x.lineTo(180 + s * r, this.ground - y * h * this.full - r * .1); }
+    x.fill(); x.restore();
+  }
+  leaf(x, img, px, py, ang, len, wid) { x.save(); x.translate(px, py); x.rotate(ang); x.drawImage(img, 0, -wid / 2, len, wid); x.restore(); }
+  shoot(x, p, h) {
+    const w = p.w, front = Math.max(0, w.z), out = Math.atan2(-.75, Math.cos(w.a) * 1.25), spread = 3.6 + 2.5 * front;
+    const px = 180 + (p.x - 180) * p.age, py = p.by + (p.y - p.by) * p.age, grow = .35 + .65 * p.age, small = .72 + .28 * Math.min(1, h * 2);
+    const rel = w.y / h, light = (w.z + 1) * 1.35 + (w.q > .85 ? .6 : -.7) + rel * .7 - .35 + (w.tone - .5) * 1.3 - Math.cos(w.a) * .35;
+    w.leaves.forEach(l => {
+      const ang = out + (l.o - .5 + .5 / w.leaves.length) * spread, L = w.len * l.l * grow * small * (1 - .18 * front * Math.abs(Math.sin(ang)));
+      const tone = Math.max(0, Math.min(4, Math.round(light + (l.t - .5) * 1.8 - Math.sin(ang) * .4)));
+      this.leaf(x, this.green[tone], px, py, ang, L, L * .42 * l.w);
+    });
+    const young = 1 - p.age, c = w.copper ? 1 : young;
+    if (c > .15 && w.z > -.75) for (let j = 0; j < 3; j++) {
+      const l = w.leaves[j], ang = -1.57 + Math.cos(w.a) * .45 + (j - 1) * .5 + (l.t - .5) * .4, L = w.len * (.72 + .25 * l.l) * grow * small;
+      this.leaf(x, this.copper[Math.max(0, Math.min(2, Math.round(l.t * 1.6 + front * .8 - (w.z < 0 ? 1 : 0))))], px, py, ang, L * (.5 + .5 * c), L * .33 * l.w);
+    }
+  }
+  crown(x, cx, cy, h, g) {
+    const s = .72 + .28 * Math.min(1, h * 2);
+    [-2.75, -.4, -2.3, -.85].forEach((a, i) => this.leaf(x, this.green[2 + i % 3], cx, cy + 3, a, 14 * s, 6 * s));
+    [-1.95, -1.2, -1.57].forEach((a, i) => this.leaf(x, this.copper[i], cx, cy + 2, a, 13 * s, 4.6 * s));
+  }
+  flower(x, px, py, f, open, bud) {
+    x.save(); x.translate(px, py); x.rotate(f.rot);
+    for (let i = 0; i < 5; i++) this.leaf(x, this.green[1 + i % 3], 0, 0, i * 1.256 + .3, 15 * (.6 + .4 * bud), 6.4);
+    if (open < .05) {
+      x.rotate(-f.rot); x.fillStyle = '#f4f0de'; x.strokeStyle = '#b9b48f'; x.lineWidth = .5;
+      x.beginPath(); x.moveTo(0, -6.5 * bud); x.bezierCurveTo(4.4 * bud, -2, 3.4 * bud, 4, 0, 4 * bud); x.bezierCurveTo(-3.4 * bud, 4, -4.4 * bud, -2, 0, -6.5 * bud); x.fill(); x.stroke(); x.restore(); return;
+    }
+    const R = f.size * (.45 + .55 * open);
+    const petal = (a, L, w, fill) => { x.save(); x.rotate(a); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(L * .3, -w, L * .75, -w * .95, L, 0); x.bezierCurveTo(L * .75, w * .95, L * .3, w, 0, 0); x.fillStyle = fill; x.fill(); x.strokeStyle = 'rgba(150,145,115,.55)'; x.lineWidth = .45; x.stroke(); x.restore(); };
+    for (let i = 0; i < 6; i++) petal(i * 1.0472, R * (i % 2 ? 1 : .9), R * .42 * (.5 + .5 * open), i % 2 ? '#fbf9ef' : '#f1eedf');
+    for (let i = 0; i < 3; i++) petal(i * 2.094 + .5, R * .55, R * .3, '#ffffff');
+    x.fillStyle = '#c9a544'; x.beginPath(); x.ellipse(0, 0, R * .13, R * .17, 0, 0, 7); x.fill(); x.restore();
+  }
+}
+
+
+/* ---------- The app's tree: the supplied drawing code above, plus four changes ----------
+   1. Height stops at workout 45.  2. After workout 45, a new blossom opens every third workout, up to 30 in all.
+   3. Blossoms start at workout 30.  4. Small flowers at the base for mobility-only days. */
+class WorkoutTree extends Magnolia {
+  height(g) { return super.height(Math.min(g, 45)); }
+  build() {
+    super.build();
+    /* each extra blossom goes to the front shoot farthest from every blossom already placed */
+    const at = w => this.place(w, 1), used = this.flowers.map(f => at(f.w)), taken = new Set(this.flowers.map(f => f.w));
+    const free = this.shoots.filter(w => w.z > .2 && w.q > .6 && w.y < .95 && !taken.has(w)).map(w => ({ w, p: at(w), d: 1e9 }));
+    const near = (c, p) => { c.d = Math.min(c.d, Math.hypot(c.p.x - p.x, c.p.y - p.y)); };
+    free.forEach(c => used.forEach(p => near(c, p)));
+    while (free.length && this.flowers.length < 30) {
+      let b = 0; free.forEach((c, i) => { if (c.d > free[b].d) b = i; });
+      const c = free.splice(b, 1)[0]; if (c.d < 5) break;
+      this.flowers.push({ w: c.w, i: this.flowers.length, rot: this.rand() * 6.28, size: 9 + this.rand() * 2 }); free.forEach(o => near(o, c.p));
+    }
+    /* The first 12 blossoms open at the workouts listed here, while the tree is still growing. Later ones open at
+       48, 51, 54 ... 99. A bud shows for two workouts before each one opens.
+       The order makes sure each blossom's branch has already grown. */
+    const opens = [35, 30, 33, 34, 31, 42, 41, 38, 40, 37, 44, 45];
+    this.flowers.forEach((f, k) => { f.i = k < 12 ? opens[k] - 34 : 14 + 3 * (k - 12); });
+    /* spots on the grass, kept clear of the soil */
+    this.base = []; const r = this.rand;
+    for (let n = 0; this.base.length < 150 && n < 150; n++) {
+      let best = null, bd = -1;
+      for (let k = 0; k < 24; k++) { const x = 14 + r() * 332, y = 376 + r() * 38; if (Math.hypot((x - 180) / 118, (y - 389) / 19) < 1) continue;
+        const d = Math.min(99, ...this.base.map(b => Math.hypot(b.x - x, (b.y - y) * 1.6))) - Math.abs(x - 180) * .02; if (d > bd) { bd = d; best = { x, y, c: Math.floor(r() * 3), s: .85 + r() * .3 }; } }
+      if (best) this.base.push(best);
+    }
+  }
+  draw(g, m = 0) {
+    super.draw(g); const x = this.ctx;
+    this.base.map((b, i) => [b, Math.max(0, Math.min(1, m - i))]).filter(b => b[1] > 0).sort((a, b) => a[0].y - b[0].y).forEach(([b, o]) => {
+      const s = b.s * o; x.save(); x.translate(b.x, b.y); x.strokeStyle = '#4f7032'; x.lineWidth = 1.3; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -8 * s); x.moveTo(0, -2 * s); x.lineTo(3 * s, -5 * s); x.stroke(); x.translate(0, -9 * s);
+      x.fillStyle = ['#e8809f', '#f3c14b', '#a98bd0'][b.c]; for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(Math.cos(i * 1.2566) * 2.5 * s, Math.sin(i * 1.2566) * 2.5 * s, 2 * s, 0, 7); x.fill(); }
+      x.fillStyle = '#fff8e0'; x.beginPath(); x.arc(0, 0, 1.5 * s, 0, 7); x.fill(); x.restore();
+    });
+  }
+}
+
+/* ---------- Plan guide text ---------- */
+const tbl=rows=>rows.map(r=>`<div class="tbl"><b>${r[0]}</b>${r.slice(1).join('<br>')}</div>`).join('');
+const li=a=>`<ul class="clean">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const STOP_SIGNS='Knee swelling or locking, or numbness, needs a call to your clinician. Chest pain, fainting, trouble breathing or a sudden severe headache needs emergency care.';
+const LIFT_ITEMS=['12 Level 4 workouts done within 6 weeks','Front plank at Level 4 for 30 seconds, breathing normally','Dead bug at Level 3 or higher, 12 per side, low back staying down','Sit-to-stand at Level 4 for 12 reps, with knee pain “none” or “mild”','Hip hinge for 12 reps with a flat back','No slipped rib or muscle pull in the past 4 weeks'];
+const feelText=e=>'You should feel the muscles working in the '+e.feel.replace(/^the /,'');
+function guideView(){
+  const sec=(t,b)=>`<details data-key="${t}" ${UI.open.has(t)?'open':''}><summary>${t}</summary>${b}</details>`;
+  const move=m=>[esc(m.name)+' · '+esc(m.amount),esc(m.how)];
+  const ex=id=>{ const e=PLAN.ex[id]; return `<div class="tbl" data-ex="${id}"><b>${esc(e.name)}</b><p><b>Set up:</b> ${esc(e.setup)}</p><p><b>Do:</b> ${esc(e.do)}</p><p><b>Muscle activation:</b> ${esc(feelText(e))}</p><p><b>Avoid:</b> ${esc(e.avoid)}</p><ol class="plain">${e.levels.map((l,i)=>{ const h=(HOWTO[id]||{})[i+1]||{}; return `<li>${esc(l[0])}. <b style="display:inline">${esc(l[1])}</b>${h.setup||h.do?`<br><span class="small muted">${esc([h.setup,h.do].filter(Boolean).join(' '))}</span>`:''}</li>`; }).join('')}</ol></div>`; };
+  return `<section class="card"><h2>Plan guide</h2>
+  <p>You rotate through three full-body strength and mobility workouts of about 40–45 minutes, usually three times a week. You move up a level by completing enough workouts consistently.</p>
+  <p class="small muted">Equipment: a yoga mat, three loop bands, a wall, a sturdy chair and a kitchen counter.</p>
+  ${sec('How the rotation works',`<p>Always do the next letter in line, whatever the day: A → B → C → A. If a week ends after A and B, the next week starts with C.</p>`+li([
+    '<b>Goal:</b> 3 workouts a week. Two still counts as a good week.',
+    '<b>Maximum:</b> 3 a week, apart from the optional fourth workout. Missed workouts are never made up by doubling up.',
+    '<b>Spacing:</b> leave at least one day between workouts.',
+    '<b>Short workout for busy days:</b> the warm-up and the first two exercises, one set each. It counts as a full workout. Use it for no more than one in every three workouts.',
+    '<b>Mobility-only days:</b> when you feel bad, do only the warm-up and that day’s mobility finish. Stop and rest if you feel worse. The same workout letter waits for next time. The day doesn’t count toward moving up or the weekly maximum, but it does count as activity for the gap rules for up to 14 days after your last workout. After that, the gap is counted from your last workout.',
+    '<b>Optional fourth workout:</b> from Level 3, you may do a fourth workout in a week if you did three in each of the past two weeks with no “too much” pain. Do this at most every other week. If two workouts fall on back-to-back days, one of them must be Workout A. It grows the tree and moves the rotation forward, but it doesn’t count toward the level. There is never a fifth.',
+    '<b>Extra energy on other days:</b> do that day’s mobility moves or take an easy 10–15 minute walk, if your knees feel fine. Keep at least one full rest day a week.',
+    '<b>Stopping early:</b> a workout counts as a short one if you finished the warm-up and the first two exercises. Otherwise the same letter waits.'])+
+    tbl([['Mobility warm-up','About 8 min','Ribs, spine, hips and ankles'],['Strength','20–26 min','Five exercises, core first'],['Mobility finish','8–10 min','Matched to that day’s workout']]))}
+  ${sec('How to do every exercise',`<p>There is one habit to remember: <b>before the first rep, gently squeeze the muscles listed under “Muscle activation” in its How-To.</b> Then keep the movement slow enough to notice it.</p>`+li([
+    '<b>Speed at Levels 1–2:</b> 2 seconds up, 2-second pause, 3 seconds down.','<b>Speed at Levels 3–4:</b> 2 seconds up, 1-second pause, 2 seconds down, unless a longer hold is listed.','<b>Breathing:</b> exhale on the effort. Never hold the breath.','<b>Joints:</b> stop just before elbows or knees lock straight.','<b>Mobility moves:</b> keep the stretch mild and in the muscle. Never bounce, force a range or try to pop a rib.','<b>Reading the amounts:</b> “2 × 8 per side” means 2 sets of 8 reps on each side. Do both sides, then rest.']))}
+  ${sec('Mobility warm-up',`<div data-warm>${tbl(PLAN.warmup.map(move))}</div>`)}
+  ${'ABC'.split('').map(L=>{ const w=PLAN.workouts[L]; return sec('Workout '+L+': '+w.focus,`<p class="small muted">The numbers 1 to 4 are the versions for each level.</p>${w.ex.map(ex).join('')}<div data-fin="${L}"><p><b>Mobility finish: ${esc(w.finishFocus)}</b></p>${tbl(w.finish.map(move))}</div>`); }).join('')}
+  ${sec('Levels',`<p>You start at Level 1 and move up by finishing the required workouts inside the time window.</p>`+tbl(LEVELS.slice(1).map((l,i)=>[(i+1)+'. '+l.name,l.need+' workouts within '+l.days/7+' weeks'+(i===3?', then the plan is complete':''),'Rest between sets: '+l.rest+' sec','Good reps left at the end of a set: '+l.left]))+li([
+    '<b>Expected length:</b> about 18 weeks. The four levels take at least 45 workouts: 15 weeks at three a week, 18 weeks at two or three, or 23 weeks at two. Long gaps or a restarted count add time.',
+    '<b>Time window:</b> it starts with the first workout of the count. If it runs out, you stay at the same level and the count restarts at the next workout. That is not a failure.',
+    '<b>Exercises can lag behind:</b> when the level goes up, an exercise moves up only if its last two sessions were controlled and pain was “none” or “mild.” Otherwise it stays at its current version until two sessions in a row pass.',
+    '<b>First try of a new version:</b> use the amount from the version below it, then the listed amount from the second session on. The app shows the right amount.',
+    '<b>Too hard:</b> go back one version of that exercise. The other exercises don’t change.','<b>More rest is always allowed</b> when form slips.']))}
+  ${sec('After a gap',tbl([['Up to 7 days since the last workout','Continue with the next letter. The count continues.'],['8–14 days','Next letter, one fewer set of each exercise for one workout. The count continues if still inside the window.'],['15–28 days','Drop one level, and each exercise one version, for three workouts, then return. Nothing drops below Level 1. The count restarts on return to the original level.'],['More than 28 days','Restart at Level 1 with the next letter. The count restarts.']]))}
+  ${sec('Joint pain and swaps',tbl([['None','No joint pain. Carry on.'],['Mild','Noticeable, didn’t change how you moved, gone by the next morning. Carry on, same version.'],['Too much','Sharp, changed how you moved, or still worse the next morning. Use the swap next time.']])+`<p>Normal muscle soreness doesn’t count as joint pain.</p>`+
+    `<div data-swaps>${tbl([].concat(...EX_IDS.map(id=>(SWAPS[id]||[]).map(p=>[esc(PLAN.ex[id].name)+' · '+p.label,'First: '+p.first.text,'If it still hurts: '+p.then.text]))))}</div>`+
+    `<p><b>Any other pain that is “too much”:</b> stop that exercise for the day and go back one version next time.</p><p><b>Coming back from a swap:</b> use the swap for two sessions, then try the original exercise one version lower. If pain is “too much” again on two tries, keep the swap and ask your clinician about that exercise.</p><p><b>Pain that keeps returning:</b> if you report any pain on the same exercise three sessions in a row, the app suggests asking your clinician about it.</p><p>Leave out sit-ups, twisting crunches, jumping and deep lunges. If a rib slips, end the workout and don’t force it back.</p><div class="callout">${STOP_SIGNS}</div>`)}
+  ${sec('Protein habit',`<p><b>Include a protein food at every meal, starting with breakfast.</b> There is nothing to count.</p>`+li(['<b>Easy choices:</b> eggs, Greek yogurt, cottage cheese, milk, chicken, turkey, beef, fish, tofu, beans or lentils.','<b>Low-effort backups:</b> canned tuna, string cheese, rotisserie chicken, edamame or a ready-made protein shake.','<b>Add, don’t replace:</b> protein joins your usual meals. It isn’t a reason to cut other foods.'])+`<p>A doctor or registered dietitian can set a personal target if you want one. If you start skipping meals, feeling guilty about rest days or adding extra workouts, pause the plan and talk with a clinician.</p>`)}
+  ${sec('Ready to lift',`<p>The plan is complete after Level 4. Before you start a plan with weights, check that every item is true:</p>`+li(LIFT_ITEMS)+`<p>If any item isn’t true yet, stay at Level 4 and check the list again after every three workouts.</p>`)}
+  </section>`;
+}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const fmt=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Saving: two copies on the phone (localStorage and IndexedDB); the newer one is used ---------- */
+const KEY='magnoliaWorkouts.v1';
+const blank=()=>({v:1,savedAt:0,log:[],draft:null,theme:null,accent:'magnolia',backupAt:0,snoozeAt:0});
+let S=blank(), storageOK=true;
+const idb=(mode,fn)=>new Promise((ok,no)=>{ const o=indexedDB.open(KEY,1); o.onupgradeneeded=()=>o.result.createObjectStore('s'); o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{ const t=o.result.transaction('s',mode), r=fn(t.objectStore('s')); t.oncomplete=()=>{ o.result.close(); ok(r&&r.result); }; t.onerror=()=>no(t.error); }; });
+function save(){ S.savedAt=Math.max(Date.now(),S.savedAt+1); let a=true; const j=JSON.stringify(S);
+  try{ localStorage.setItem(KEY,j); }catch(e){ a=false; }
+  try{ idb('readwrite',s=>s.put(j,'state')).then(()=>{ storageOK=true; },()=>{ storageOK=a; }); }catch(e){ storageOK=a; } }
+/* Check anything read from storage or a backup file before using it */
+function clean(d){
+  if(!d||typeof d!=='object'||d.v!==1||!Array.isArray(d.log)) return null;
+  const day=/^\d{4}-\d\d-\d\d$/, o=blank(), ids=new Set();
+  o.log=d.log.filter(e=>e&&day.test(e.date)&&['workout','mobility','retry'].includes(e.kind)&&(e.kind!=='workout'||'ABC'.includes(e.letter)&&e.letter)&&(e.kind!=='retry'||PLAN.ex[e.exercise])).map((e,i)=>{
+    let id=String(e.id||'').replace(/[^a-z0-9]/gi,'')||'r'+i; while(ids.has(id)) id+='x'; ids.add(id);
+    const n={id,kind:e.kind,date:e.date,ts:+e.ts||i}; if(e.kind==='retry'){ n.exercise=e.exercise; return n; }
+    if(e.kind==='mobility'){ n.letter='ABC'.includes(e.letter)?e.letter:'A'; return n; }
+    n.letter=e.letter; n.short=!!e.short; n.ex={};
+    Object.entries(e.ex||{}).forEach(([k,r])=>{ if(PLAN.workouts[n.letter].ex.includes(k)&&r) n.ex[k]={v:Math.min(4,Math.max(1,+r.v||1)),hard:!!r.hard,pain:['mild','too'].includes(r.pain)?r.pain:'none',p:problem(k,r.p)?r.p:null,swap:!!r.swap,asked:!!r.asked}; }); return n; });
+  o.savedAt=+d.savedAt||0; o.theme=['light','dark'].includes(d.theme)?d.theme:null; o.accent=ACCENTS.some(a=>a.id===d.accent)?d.accent:'magnolia';
+  o.backupAt=+d.backupAt||0; o.snoozeAt=+d.snoozeAt||0;
+  o.draft=d.draft&&day.test(d.draft.date)&&Array.isArray(d.draft.steps)&&d.draft.steps.length?d.draft:null; return o;
+}
+async function load(){
+  let a=null,b=null; try{ a=clean(JSON.parse(localStorage.getItem(KEY))); }catch(e){}
+  try{ b=clean(JSON.parse(await Promise.race([idb('readonly',s=>s.get('state')),new Promise((_,n)=>setTimeout(n,2000))]))); }catch(e){}
+  S=(a&&b?(b.savedAt>a.savedAt?b:a):a||b)||S;
+  try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
+}
+
+/* ---------- Colors ---------- */
+const ACCENTS=[{id:'magnolia',name:'Magnolia',h:102,s:36,h2:24},{id:'rose',name:'Rose',h:340,s:70},{id:'coral',name:'Coral',h:8,s:72},{id:'plum',name:'Plum',h:300,s:42},{id:'lavender',name:'Lavender',h:262,s:52},{id:'ocean',name:'Ocean',h:212,s:62},{id:'teal',name:'Teal',h:180,s:55}];
+function hslHex(h,s,l){ h=((h%360)+360)%360; s=Math.max(0,Math.min(100,s))/100; l=Math.max(0,Math.min(100,l))/100;
+  const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l), f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join(''); }
+function lum(hex){ const c=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function contrast(a,b){ const x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+function fit(h,s,l,against,min,dir){ let c=hslHex(h,s,l); while(contrast(c,against)<min&&l>1&&l<99){ l+=dir; c=hslHex(h,s,l); } return c; }
+function palette({h,s,h2},dark){
+  const a2=h2??h+22;
+  if(!dark){
+    const surface2=hslHex(h,s+10,95), p100=hslHex(h,s+10,92);
+    const p600=fit(h,s,48,surface2,4.6,-1), p700=fit(h,s,38,p100,6.5,-1);
+    return {bg:hslHex(h,s+25,98.3),surface:'#ffffff',surface2,ink:hslHex(h,45,17),muted:fit(h,22,44,surface2,4.6,-1),line:hslHex(h,s,87),
+      p100,p200:hslHex(h,s,84),p400:hslHex(h,s,62),p500:fit(h,s,55,'#ffffff',3.2,-1),p600,p700,
+      coral:hslHex(a2,s+12,64),'coral-ink':fit(a2,60,13,hslHex(a2,s+12,64),4.8,-1),peach:hslHex(a2,s+20,91),'callout-ink':fit(a2,55,24,hslHex(a2,s+20,91),7,-1),mag:p700,'on-p':'#ffffff',
+      hero1:p700,hero2:p600,'toast-bg':p700,'toast-ink':'#ffffff'};
+  }
+  const surface=hslHex(h,s*.45,14), surface2=hslHex(h,s*.45,18), p100=hslHex(h,s*.5,24);
+  const p600=fit(h,s+10,68,p100,4.6,1), p700=fit(h,s+10,78,p100,6.5,1), onp=hslHex(h,60,12);
+  return {bg:hslHex(h,s*.5,10),surface,surface2,ink:hslHex(h,60,95),muted:fit(h,28,72,surface2,4.6,1),line:hslHex(h,s*.4,28),
+    p100,p200:hslHex(h,s*.5,32),p400:hslHex(h,s,62),p500:fit(h,s,60,surface,3.2,1),p600,p700,
+    coral:hslHex(a2,s+10,70),'coral-ink':hslHex(a2,60,10),peach:hslHex(a2,s*.4,24),'callout-ink':hslHex(a2,60,92),mag:p700,'on-p':onp,
+    hero1:hslHex(h,s*.6,24),hero2:fit(h,s*.6,34,'#ffffff',4.6,-1),'toast-bg':p700,'toast-ink':onp};
+}
+function applyLook(){
+  const a=ACCENTS.find(x=>x.id===S.accent)||ACCENTS[0], v=o=>Object.entries(o).map(([k,x])=>'--'+k+':'+x).join(';')+';--shadow:0 1px 2px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08)';
+  const L=palette(a,false), D=palette(a,true);
+  $('look').textContent=`:root{color-scheme:light dark;${v(L)}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${v(D)}}}:root[data-theme="dark"]{color-scheme:dark;${v(D)}}:root[data-theme="light"]{color-scheme:light}`;
+  if(S.theme) document.documentElement.setAttribute('data-theme',S.theme); else document.documentElement.removeAttribute('data-theme');
+  document.querySelector('meta[name=theme-color]').content=L.hero1;
+}
+
+/* ---------- Workout in progress ---------- */
+const UI={view:'workout',modal:null,open:new Set(),toastT:0,undo:null,shown:null,frame:0,update:false};
+const workouts=()=>S.log.filter(e=>e.kind==='workout');
+const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function startDraft(kind){
+  const p=planWorkout(S.log,today(),kind==='short'), w=PLAN.workouts[p.letter];
+  const steps=PLAN.warmup.map((_,i)=>({t:'warm',i}));
+  if(kind!=='mobility') p.items.forEach((_,i)=>steps.push({t:'ex',i}));
+  if(kind!=='short') w.finish.forEach((_,i)=>steps.push({t:'fin',i}));
+  S.draft={kind,letter:p.letter,date:today(),level:p.level,steps,at:0,done:[],sets:{},side:1,timer:null,items:p.items.map(it=>({plan:it,now:null,res:{hard:false,pain:'none',p:null},skip:false}))};
+  UI.view='workout'; UI.later=false; save(); render(); scrollTo(0,0);
+}
+const cur=()=>S.draft.steps[S.draft.at];
+const item=()=>cur().t==='ex'?S.draft.items[cur().i]:null;
+/* What the current step asks for: number of sets, and seconds if it is a timed hold */
+function stepInfo(){
+  const D=S.draft, c=cur();
+  if(c.t==='ex'){ const it=item(), q=it.now||it.plan, sec=/ sec/.test(q.tail);
+    return {q,sets:q.breaths?1:q.sets,secs:sec&&!q.breaths?q.n:0,side:/per side/.test(q.tail),amount:q.breaths?'5 slow breaths':q.sets+' × '+q.n+q.tail,strength:true}; }
+  const m=c.t==='warm'?PLAN.warmup[c.i]:PLAN.workouts[D.letter].finish[c.i], h=/^(?:(\d+) × )?(\d+) (sec|minute)/.exec(m.amount);
+  return {m,sets:h?+(h[1]||1):0,secs:h?+h[2]*(h[3]==='minute'?60:1):0,side:/per side/.test(m.amount),amount:m.amount};
+}
+const setsDone=()=>S.draft.sets[S.draft.at]||0;
+function completeSet(){
+  const D=S.draft, f=stepInfo(); if(item()) item().skip=false; D.sets[D.at]=setsDone()+1; D.side=1; D.timer=null;
+  if(f.strength&&setsDone()<f.sets) D.timer={k:'rest',end:Date.now()+LEVELS[D.level].rest*1000};
+}
+function timerEnd(){
+  const D=S.draft, t=D.timer; if(!t) return; beep();
+  if(t.k==='rest') D.timer=null;
+  else if(stepInfo().side&&D.side===1){ D.side=2; D.timer=null; } else completeSet();
+  save(); render();
+}
+/* Moving forward to a strength exercise, or to the mobility finish, shows an “Up next” screen first */
+function go(n){ const D=S.draft; if(n>0) D.done[D.at]=true; D.at=Math.max(0,Math.min(D.steps.length-1,D.at+n)); D.side=1; D.timer=null; D.intro=n>0&&(cur().t==='ex'||(cur().t==='fin'&&cur().i===0)); UI.open.delete('how'); save(); render(); scrollTo(0,0); }
+const exDone=i=>{ const D=S.draft, k=D.steps.findIndex(s=>s.t==='ex'&&s.i===i), it=D.items[i]; return !it.skip&&((D.sets[k]||0)>0||it.res.hard||it.res.pain!=='none'); };
+const canCount=()=>{ const D=S.draft; return D.kind!=='mobility'&&PLAN.warmup.every((_,i)=>D.done[i])&&exDone(0)&&exDone(1); };
+
+function logDraft(early){
+  const D=S.draft, before=replay(S.log), e={id:newId(),kind:D.kind==='mobility'?'mobility':'workout',letter:D.letter,date:D.date,ts:Date.now()};
+  if(e.kind==='workout'){ e.short=D.kind==='short'||!!early; e.ex={};
+    D.items.forEach((it,i)=>{ if(it.skip||(early&&!exDone(i))) return; e.ex[it.plan.id]={v:it.plan.v,hard:it.res.hard,pain:it.res.pain,p:it.res.p,swap:it.plan.swap,asked:false}; }); }
+  S.log.push(e); S.draft=null; save(); releaseWake();
+  const after=replay(S.log); UI.modal=null; UI.view='tree'; UI.shown=[before.total,before.mobility]; render(); scrollTo(0,0);
+  const up=after.level>before.level, done4=after.complete&&!before.complete;
+  UI.undo=()=>{ S.log=S.log.filter(x=>x.id!==e.id); save(); UI.shown=null; UI.modal=null; };
+  grow(after.total,after.mobility,()=>{
+    if(up){ UI.modal={t:'levelup',level:after.level,moved:EX_IDS.filter(id=>after.ex[id].v>before.ex[id].v).map(id=>[id,before.ex[id].v,after.ex[id].v]),stay:EX_IDS.filter(id=>after.ex[id].v<after.level)}; render(); confetti(); }
+    else if(done4){ UI.modal={t:'finished',n:after.total,first:inOrder(S.log)[0].date}; render(); celebrate(); }
+    else toast(e.kind==='mobility'?'Mobility day logged':'Workout logged',true); });
+}
+
+/* ---------- Tree ---------- */
+let tree=null;
+function paint(g,m){ const c=$('tree'); if(!c||!c.clientWidth) return; if(!tree||tree.c!==c){ if(tree){ tree.c=c; tree.ctx=c.getContext('2d'); } else tree=new WorkoutTree(c); } tree.draw(g,m); }
+function grow(g,m,then){
+  cancelAnimationFrame(UI.frame); const [g0,m0]=UI.shown||[g,m]; UI.shown=null;
+  if(calm()){ paint(g,m); then(); return; }
+  const t0=performance.now(); const f=t=>{ const p=Math.max(0,Math.min(1,(t-t0)/1500)), e=1-Math.pow(1-p,3); paint(g0+(g-g0)*e,m0+(m-m0)*e); if(p<1) UI.frame=requestAnimationFrame(f); else { UI.frame=0; then(); } };
+  UI.frame=requestAnimationFrame(f);
+}
+/* Replays every logged workout and mobility day in order, up to now */
+function replayGrowth(){
+  cancelAnimationFrame(UI.frame); const path=[[0,0]]; inOrder(S.log).forEach(e=>{ if(e.kind==='retry') return; const [g,m]=path[path.length-1]; path.push(e.kind==='workout'?[g+1,m]:[g,m+1]); });
+  const N=path.length-1, ms=Math.min(9000,1500+N*150), still=calm(), t0=performance.now(); let shown=-1;
+  const f=t=>{ let p=Math.max(0,Math.min(1,(t-t0)/ms)); if(still) p=Math.floor(p*6)/6; // reduced motion: a few still pictures instead
+    if(p!==shown){ shown=p; const x=p*N, i=Math.min(N-1,Math.floor(x)), k=x-i, a=path[i], b=path[i+1]; paint(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k); } if(p<1) UI.frame=requestAnimationFrame(f); else UI.frame=0; };
+  UI.frame=requestAnimationFrame(f);
+}
+function treeView(st){
+  const n=st.total, note=n===0?'A seedling, ready for your first workout.':n<30?'It grows a little with every workout.':n<45?'Blossoms are opening while it grows a little taller.':n<99?'Your magnolia is in bloom, with a new blossom every third workout.':'Your magnolia is in full bloom.';
+  return `<section class="card" style="text-align:center"><h2>${plural(n,'workout')} done</h2><p class="muted" style="margin:0">${note}</p>
+    <canvas id="tree" class="tree" role="img" aria-label="Southern magnolia after ${plural(n,'workout')}${st.mobility?' and '+plural(st.mobility,'mobility-only day'):''}"></canvas>
+    ${st.mobility?`<p class="small muted">${plural(st.mobility,'flower')} at the base from mobility-only days</p>`:''}${n+st.mobility?'<button class="btn ghost small" style="margin-top:12px" data-act="replay">↻ Replay growth</button>':''}</section>${levelCard(st)}`;
+}
+/* The level as it stands today, with any window or gap rule already applied */
+function levelCard(st0){
+  const st=structuredClone(st0), a=arrive(st,today()), L=LEVELS[st.level], c=st.complete?L.need:st.count, goal=st.level<4?'reach Level '+(st.level+1):'finish the plan';
+  let note=st.complete?'All 12 done. The plan is complete.':st.start?`${plural(L.need-c,'more workout')} by ${fmt(addDays(st.start,L.days-1))} to ${goal}.`:`${L.need} workouts within ${L.days/7} weeks to ${goal}. The time starts with your next workout.`;
+  if(st.drop) note=`Easing back in at Level ${workLevel(st)} for ${plural(st.drop,'more workout')}. Then Level ${st.level} starts a fresh count.`;
+  return `<section class="card"><div class="row between"><h2 style="margin:0">Level ${st.level} of 4: ${L.name}</h2><b>${c} of ${L.need}</b></div>
+   <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${L.need}" aria-valuenow="${c}" aria-label="Level ${st.level} progress"><i style="width:${c/L.need*100}%"></i></div><p class="small muted">${note}</p></section>`;
+}
+
+/* ---------- Workout tab ---------- */
+function pendingMild(){ return inOrder(S.log).filter(e=>e.kind==='workout').slice(-1).flatMap(e=>e.date<today()?Object.entries(e.ex).filter(([,r])=>r.pain==='mild'&&!r.asked).map(([id])=>[e.id,id]):[]); }
+function homeView(st){
+  const t=today(), c=canStart(st,t), P=planWorkout(S.log,t,false), w=PLAN.workouts[P.letter], n=st.weeks[mondayOf(t)]||0, i=P.info;
+  const doneToday=S.log.some(e=>e.date===t&&e.kind!=='retry');
+  const news=[i.kind==='restart'?`It’s been ${i.gap} days, so you start fresh at Level 1. Your tree keeps everything.`:i.kind==='drop'?`Welcome back. The next three workouts are one level easier, then you return to Level ${P.st.level}.`:i.kind==='recount'?'Welcome back. This workout starts a new count for your level.':i.kind==='fewer'?`It’s been ${i.gap} days, so today has one fewer set of each exercise.`:st.drop?`Easing back in: ${plural(st.drop,'workout')} left at Level ${P.level}.`:'',
+    i.windowEnded?`The time window ended, so this workout starts a new count at Level ${P.st.level}. That’s not a failure, and your tree keeps everything.`:''].filter(Boolean);
+  const why=c.ok?'':{today:'Today’s workout is done. Rest up.',week:st.weeks[mondayOf(t)]>=4?'Four workouts this week. That’s the most there is.':'Three workouts this week. That’s the full week.',space:'Today is a rest day between workouts.'}[c.why];
+  const list=`<ol class="plain">${P.items.map(q=>`<li>${esc(exName(q.id,q.v))}${q.swap?' <span class="badge">swap</span>':''}</li>`).join('')}</ol>`;
+  const mob=doneToday?'':`<button class="btn ghost wide" data-act="start" data-v="mobility">Mobility only</button>`;
+  const since=st.total-Math.max(S.backupAt,S.snoozeAt);
+  return `${st.total>=6&&since>=6?`<section class="card soft"><b>Time for a backup?</b><p class="small" style="margin:4px 0 10px">Your phone can clear saved app data. A backup file keeps your progress safe.</p><div class="row"><button class="btn small" data-act="backup">Back up now</button><button class="btn plain small" data-act="snooze">Later</button></div></section>`:''}
+  ${st.finished?`<section class="card soft"><div class="eyebrow">Plan complete</div><h2 style="margin-top:4px">You finished all four levels.</h2><p>You’re ready to choose your next plan. The Guide has a short “Ready to lift” list to check first. Until then, you can keep repeating these workouts.</p></section>`:''}
+  <section class="card"><div class="row between"><span class="eyebrow">${c.ok?(c.fourth?'Optional fourth workout':'Up next'):'Next workout: '+fmt(nextOpenDay(st,t))}</span>
+    <span class="dots" role="img" aria-label="${plural(n,'workout')} this week">${Array.from({length:Math.max(3,n)},(_,k)=>`<span class="dot ${k<n?'on':''}"></span>`).join('')}</span></div>
+    <h2 style="font-size:1.8rem;margin-top:6px">Workout ${P.letter}</h2><p style="margin:0">${w.focus[0].toUpperCase()+w.focus.slice(1)}</p>
+    <p class="row"><span class="badge">Level ${P.level}</span><span class="muted small">About 40–45 minutes</span></p>
+    ${why?`<div class="callout">${why}</div>`:''}${c.ok&&c.fourth?'<p class="small muted">You’ve done your three. This one is truly optional and doesn’t count toward your level.</p>':''}
+    ${c.ok||c.why!=='today'?news.map(x=>`<div class="callout">${x}</div>`).join(''):''}
+    <p class="small" style="margin-top:14px"><b>${c.ok?'What you’ll need':'What you’ll need next time'}</b></p>${gearList(needsAll(P.letter,P.items))}
+    <div class="stack">${c.ok?`<button class="btn big wide ${c.fourth?'ghost':''}" data-act="start" data-v="full">Start Workout ${P.letter}</button>${shortAllowed(st)?`<button class="btn ghost wide" data-act="start" data-v="short">Short workout</button>`:''}`:''}${mob}</div>
+    <p class="small muted">${c.ok?(shortAllowed(st)?'<b>Short</b> is the warm-up and first two exercises, one set each. It counts the same. ':'The short workout is available again after two full ones. ')+(doneToday?'':'<b>Mobility only</b> is for days you feel bad. Stop and rest if you feel worse.'):doneToday?'':'If you have extra energy, do the mobility moves or take an easy 10–15 minute walk, as long as your knees feel fine. Keep at least one full rest day a week.'}</p>
+    <p class="small" style="margin-top:14px"><b>Exercises</b></p>
+    ${list}</section>${levelCard(st)}`;
+}
+function resumeView(){
+  const D=S.draft; return `<section class="card"><h2>Unfinished ${D.kind==='mobility'?'mobility day':'Workout '+D.letter}</h2><p>You started this on ${fmt(D.date)}.</p><div class="stack">
+    ${canCount()?'<button class="btn big wide" data-act="logearly">Log it as a short workout</button>':''}<button class="btn ${canCount()?'ghost':'big'} wide" data-act="discard">Start fresh</button></div></section>`;
+}
+const versionText=(id,v)=>{ const L=PLAN.ex[id].levels, t=L[v-1][0]; const m=/^Same as Level (\d)/.exec(t); const ref=m?+m[1]:/^Same depth/.test(t)?v-1:0; return esc(t)+(ref?`<span class="small muted" style="display:block;font-weight:400">Level ${ref} version: ${esc(L[ref-1][0])}</span>`:''); };
+/* Side leg raises become side steps at Level 3, so the name follows the version */
+const exName=(id,v)=>id==='sideleg'?(v<3?'Side leg raise':'Side step'):PLAN.ex[id].name;
+const BACK_FORTH=['pullapart','row','clam','birddog','sideleg'];
+const paceText=(id,v,l)=>{ if(id==='sideleg'&&v>2) return 'Step slowly and with control'; const [a,b]=BACK_FORTH.includes(id)?['out','back']:['up','down'], own=/hold|\d seconds/i.test(PLAN.ex[id].levels[v-1][0]);
+  return (l<3?`2 seconds ${a}, 2-second pause, 3 seconds ${b}`:`2 seconds ${a}, 1-second pause, 2 seconds ${b}`)+(own?'. Use the hold or lowering time listed for this version instead where it differs':''); };
+const gearList=a=>`<ul class="gearlist">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const howTo=h=>`<details data-key="how" ${UI.open.has('how')?'open':''}><summary>How-To</summary>${h}</details>`;
+function stepView(){
+  const D=S.draft, c=cur(), f=stepInfo(), sect={warm:'Warm-up',ex:'Strength',fin:'Mobility finish'}[c.t], same=D.steps.filter(s=>s.t===c.t).length, k=setsDone();
+  const chips=f.sets>1?`<div class="sets">${Array.from({length:f.sets},(_,i)=>`<span class="${i<k?'on':''}">${f.strength?'Set':'Round'} ${i+1}${i<k?' ✓':''}</span>`).join('')}</div>`:'';
+  let body;
+  if(D.intro){ const q=f.q;
+    body=c.t==='ex'?`<div class="eyebrow">Up next</div><h2 class="exname">${esc(q.breaths?PLAN.ex[q.id].name:exName(q.show,q.v))}</h2><div class="amount">${esc(f.amount)}</div><p class="version">${q.breaths?esc(q.change):versionText(q.show,q.v)}</p><p class="muted" style="margin-top:22px">You’ll need</p>${gearList(needsFor(q))}`
+      :`<div class="eyebrow">Up next</div><h2 class="exname">Mobility finish</h2><p class="version">${esc(PLAN.workouts[D.letter].finishFocus.replace(/^./,x=>x.toUpperCase()))}</p><p class="muted" style="margin-top:22px">You’ll need</p>${gearList(needsAll(D.letter,[]))}`;
+  } else if(c.t==='ex'){ const it=item(), q=f.q, e=Object.assign({},PLAN.ex[q.show],(HOWTO[q.show]||{})[q.v]), r=it.res;
+    if(q.breaths){ const b=PLAN.warmup[0]; body=`<h2 class="exname">${esc(PLAN.ex[q.id].name)}: skipped</h2><div class="amount">5 slow breaths</div><div class="callout"><b>Swap:</b> ${esc(q.change)}</div>${howTo(`<p>${esc(b.how)}</p>`)}`; }
+    else body=`<h2 class="exname">${esc(exName(q.show,q.v))}</h2><div class="amount">${esc(f.amount)}</div><p class="version">${versionText(q.show,q.v)}</p>${q.first||(q.retry&&!q.swap)?`<p class="small muted">${q.retry&&!q.swap?'Trying the original again':'First try, so the amount is gentler'}</p>`:''}${chips}
+      ${q.change?`<div class="callout"><b>${q.show!==q.id?'In place of '+esc(PLAN.ex[q.id].name.toLowerCase()):'Change for today'}:</b> ${esc(q.change)}</div>`:''}
+      ${howTo(`<dl class="how"><dt>Set up</dt><dd>${esc(e.setup)}</dd><dt>Do</dt><dd>${esc(e.do)}</dd><dt>Muscle activation</dt><dd>${esc(feelText(e))}</dd><dt>Avoid</dt><dd>${esc(e.avoid)}</dd><dt>Pace</dt><dd>Before the first ${f.secs?'hold':'rep'}, gently squeeze those muscles.${f.secs?' Keep breathing.':` ${paceText(q.show,q.v,D.level)}. At the end of a set, it should feel like you could still do ${LEVELS[D.level].left} good ${/steps/.test(q.tail)?'steps':'reps'}.`}</dd></dl>`)}`;
+    if(q.clinician) body+=`<div class="callout">This one has kept hurting. Ask your clinician about it.${it.plan.swap?` <button class="btn small ghost" style="margin-top:8px" data-act="retry" data-v="${q.id}">They said it’s fine to try again</button>`:''}</div>`;
+    else if(q.painNote) body+=`<div class="callout">${PAIN_NOTE}</div>`;
+    const flag=r.hard?'Noted: too hard':r.pain!=='none'?'Noted: '+(r.pain==='too'?'pain, too much':'mild pain'):'';
+    body+=`<button class="btn plain" style="margin-top:10px" data-act="help">${flag||'Too hard or hurts?'}</button>`;
+  } else body=`<h2 class="exname">${esc(f.m.name)}</h2><div class="amount">${esc(f.m.amount)}</div>${chips}${howTo(`<p>${esc(f.m.how)}</p>${/^Repeat the first/.test(f.m.how)?`<p>${esc(PLAN.warmup[0].how)}</p>`:''}`)}<button class="btn plain" style="margin-top:10px" data-act="skipstep">Skip this one</button>`;
+  return `<section class="focus"><div class="row between"><span class="eyebrow">${sect} · ${c.i+1} of ${same}</span><button class="btn plain small" data-act="modal" data-v="stop" style="padding:0 4px">Exit</button></div>
+    <div class="stepbar" role="img" aria-label="Step ${D.at+1} of ${D.steps.length}">${D.steps.map((_,i)=>`<span class="${i===D.at?'cur':i<D.at?'done':''}"></span>`).join('')}</div><div class="mid card" style="background:none;border:0;box-shadow:none;margin-top:auto">${body}</div></section>`;
+}
+function timerLeft(){ const t=S.draft&&S.draft.timer; if(!t) return null; const ms=t.end-Date.now(), s=Math.max(0,Math.ceil(ms/1000)); return t.k==='hold'&&s>t.secs?{label:'Get ready',text:String(s-t.secs)}:{label:t.k==='rest'?'Rest':stepInfo().side?`Hold · side ${S.draft.side}`:'Hold',text:mmss(s)}; }
+function barView(){
+  const D=S.draft, f=stepInfo(), last=D.at===D.steps.length-1, k=setsDone(), t=timerLeft(), more=k<f.sets&&(f.strength||f.secs);
+  let main, top='';
+  if(t){ top=`<div class="trow"><b id="tl">${t.label}</b><span class="timer" id="tt" role="timer">${t.text}</span></div>`;
+    main=D.timer.k==='rest'?`<button class="btn ghost" data-act="addrest">+15 sec</button><button class="btn go" data-act="skiprest">Skip rest</button>`:`<button class="btn ghost go" data-act="stophold">Stop timer</button>`; }
+  else { const back=`<button class="btn ghost side" data-act="back" aria-label="Previous step" ${D.at||D.intro?'':'disabled'}>‹</button>`;
+    if(D.intro) main=back+`<button class="btn go" data-act="begin">Start</button>`;
+    else if(more&&f.secs) main=back+`<button class="btn go" data-act="hold">Start ${f.secs>=60?f.secs/60+' min':f.secs+' sec'}${f.side?' · side '+D.side:''}</button><button class="btn ghost side" data-act="set" aria-label="Mark done without the timer">✓</button>`;
+    else if(more) main=back+`<button class="btn go" data-act="set">${f.sets>1?'Set '+(k+1)+' of '+f.sets+' done':'Done'}</button>`;
+    else main=back+`<button class="btn go" data-act="${last?'finish':'next'}">${last?(D.kind==='mobility'?'Finish mobility':'Finish workout'):cur().t==='ex'?'Next':'Done'}</button>`; }
+  return `<div class="bar"><div class="in">${top}<div class="main">${main}</div></div></div>`;
+}
+
+/* ---------- Log and settings ---------- */
+const painText=e=>{ const a=Object.entries(e.ex).filter(([,r])=>r.pain!=='none').map(([id,r])=>`${r.pain==='too'?'too much':'mild'} (${problem(id,r.p)?problem(id,r.p).label.toLowerCase()+', ':''}${PLAN.ex[id].name.toLowerCase()})`); return a.length?a.join('; '):'none'; };
+function logView(){
+  const L=inOrder(S.log).filter(e=>e.kind!=='retry'); let n=0; const rows=L.map(e=>({e,n:e.kind==='workout'?++n:0})).reverse();
+  const month=today().slice(0,7), inMonth=L.filter(e=>e.kind==='workout'&&e.date.slice(0,7)===month).length;
+  return `<section class="card soft"><div class="row between"><span>Workouts this month</span><b style="font:700 1.8rem Georgia,serif;color:var(--p600)" id="month">${inMonth}</b></div></section><section class="card"><h2>Workout log</h2>${rows.length?rows.map(({e,n})=>`<div class="hist row between" style="flex-wrap:nowrap"><div><b>${n?n+'. Workout '+e.letter:'Mobility only'}</b><div class="small">${fmt(e.date)}${n?' · '+(e.short?'Short':'Full'):''}</div>${n?`<div class="small muted">Joint pain: ${esc(painText(e))}</div>`:''}</div><button class="btn ghost small" data-act="edit" data-v="${e.id}" aria-label="Edit ${n?'workout '+n:'mobility day'}">Edit</button></div>`).join(''):'<p class="muted">Finished workouts are saved here automatically.</p>'}</section>`;
+}
+function settingsView(){
+  const n=workouts().length-S.backupAt;
+  return `<section class="card"><h2>Backup</h2><p>Your progress is saved on this phone only. A backup file keeps it safe if the phone clears its storage or you change phones.</p><p class="small muted">${S.backupAt?(n>0?plural(n,'workout')+' since your last backup.':'Your last backup is up to date.'):'No backup yet.'}</p>
+    <div class="stack"><button class="btn wide" data-act="backup">Back up now</button><label class="btn ghost wide">Restore from a backup<input type="file" accept=".json,application/json" class="sr" data-restore></label></div>
+    ${storageOK?'':'<div class="callout">This browser is blocking saving. Turn off private browsing, or back up before you close the app.</div>'}</section>
+  <section class="card"><h2>Color</h2><div class="swatches">${ACCENTS.map(a=>`<button class="swatch" aria-pressed="${S.accent===a.id}" data-act="accent" data-v="${a.id}"><i style="background:${palette(a,false).p600}"></i>${a.name}</button>`).join('')}</div></section>
+  <section class="card"><h2>Theme</h2><div class="seg2">${[['','Match phone'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button aria-pressed="${(S.theme||'')===k}" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div></section>
+  <section class="card soft"><h2>Use it like an app</h2><p>In Safari, tap Share, then Add to Home Screen. Do this before your first workout: the Home Screen app and Safari keep separate progress. To move between them, back up in one and restore in the other.</p></section>`;
+}
+async function backup(){
+  const total=workouts().length, prev=S.backupAt; const text=JSON.stringify({app:'magnolia-workouts',exported:today(),data:Object.assign({},S,{backupAt:total})},null,1), name='workout-backup-'+today()+'.json';
+  const ok=()=>{ S.backupAt=total; save(); render(); toast('Backup file created'); };
+  try{ const f=new File([text],name,{type:'application/json'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); ok(); return; } }catch(e){ if(e.name==='AbortError') return; }
+  const u=URL.createObjectURL(new Blob([text],{type:'application/json'})), a=document.createElement('a'); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),5000); ok();
+}
+async function readBackup(file){
+  if(!file) return; let d=null; try{ const j=JSON.parse(await file.text()); if(j.app==='magnolia-workouts') d=clean(j.data); }catch(e){}
+  if(!d){ toast('That isn’t a backup from this app. Nothing changed.'); return; } UI.modal={t:'restore',d}; render();
+}
+
+/* ---------- Pop-ups ---------- */
+const row2=(a,b)=>`<div class="stack">${a}${b||''}</div>`, B=(act,v,l,c='')=>`<button class="btn wide ${c}" data-act="${act}" data-v="${v}">${l}</button>`;
+function modalView(){
+  const m=UI.modal, D=S.draft; if(!m) return ''; let h='';
+  if(m.t==='help'){ const it=item(), id=it.plan.id, probs=SWAPS[id]||[], r=it.res, flagged=r.hard||r.pain!=='none';
+    if(!m.step) h=`<h2 id="mt">${esc(PLAN.ex[id].name)}</h2>`+row2(B('flag','hard','Too hard to control','ghost')+B('flag','hurts','It hurts','ghost')+B('flag','skip','Skip it today','ghost')+(flagged?B('flag','clear','Clear my note','plain'):''),B('close','','Never mind','plain'));
+    else if(m.step==='where') h=`<h2 id="mt">Where does it hurt?</h2><p class="small muted">Normal muscle soreness doesn’t count.</p>`+row2(probs.map(p=>B('where',p.id,p.label,'ghost')).join('')+B('where','','Somewhere else','ghost'),B('close','','Never mind','plain'));
+    else if(m.step==='howbad') h=`<h2 id="mt">How much?</h2>`+row2(`<button class="btn ghost wide" data-act="pain" data-v="mild">Mild<br><span class="small" style="font-weight:400">Noticeable, but it didn’t change how you moved</span></button><button class="btn ghost wide" data-act="pain" data-v="too">Too much<br><span class="small" style="font-weight:400">Sharp, or it changed how you moved</span></button>`,B('close','','Never mind','plain'))+`<p class="small muted">${STOP_SIGNS}</p>`;
+    else if(m.step==='offer') h=`<h2 id="mt">${m.title}</h2><p>${m.text}</p>`+row2(m.use?B('usenow','',m.use):'',B('stopex','','Stop this exercise for today','ghost')+(m.use||m.ok?B('close','','Keep going as is',m.use?'plain':m.pain?'ghost':''):''))+(m.pain?`<p class="small muted">${STOP_SIGNS}</p>`:'');
+  } else if(m.t==='stop'){ const c=canCount();
+    h=`<h2 id="mt">Stop here?</h2><p>${D.kind==='mobility'?'This mobility day isn’t finished yet.':c?'You finished the warm-up and first two exercises, so this counts as a short workout.':'It counts once the warm-up and first two exercises are done. Until then, the same workout waits for you.'}</p>`+row2((c?B('logearly','','Log it as a short workout'):'')+B('later','','Save and finish later today','ghost')+B('discard','','Discard it','ghost'),B('close','','Keep going','plain'))+`<div class="callout"><b>If a rib slipped:</b> end the workout and don’t force it back. ${STOP_SIGNS}</div>`;
+  } else if(m.t==='mild'){ h=`<h2 id="mt">A quick question first</h2><p>Last time you noted mild pain in <b>${esc(PLAN.ex[m.q[1]].name.toLowerCase())}</b>. Was it gone by the next morning?</p>`+row2(B('morning','yes','Yes, it was gone'),B('morning','no','No, it wasn’t','ghost'));
+  } else if(m.t==='levelup'){ h=`<div style="text-align:center"><div class="eyebrow">Level up</div><h2 id="mt" style="font-size:1.9rem">Level ${m.level}: ${LEVELS[m.level].name}</h2><p>You earned this by showing up.</p></div>`+(m.moved.length?`<h3 style="margin:16px 0 4px">Then and now</h3>${m.moved.map(([id,a,b])=>`<div class="change"><b>${esc(PLAN.ex[id].name)}</b><span class="muted">${esc(PLAN.ex[id].levels[a-1][0])}</span> → ${versionText(id,b)}</div>`).join('')}`:'')+(m.stay.length?`<p class="small muted">Staying put for now: ${m.stay.map(id=>PLAN.ex[id].name.toLowerCase()).join(', ')}. Each moves up after two good sessions in a row.</p>`:'')+row2(B('close','','See my tree'));
+  } else if(m.t==='finished'){ h=`<div style="text-align:center"><div class="eyebrow">Plan complete</div><h2 id="mt" style="font-size:2.1rem;margin-top:6px">You did it!</h2><p style="font-size:1.1rem">${plural(m.n,'workout')} since ${fmt(m.first)}. All four levels, start to finish.</p><p>You built a strong base, and you’re ready for whatever comes next.</p></div>`+row2(B('close','','See my magnolia'))+`<details><summary>How far you’ve come</summary>${EX_IDS.map(id=>`<div class="change"><b>${esc(PLAN.ex[id].name)}</b><span class="muted">${esc(PLAN.ex[id].levels[0][0])}</span> → ${versionText(id,replay(S.log).ex[id].v)}</div>`).join('')}</details>`;
+  } else if(m.t==='few'){ h=`<h2 id="mt">Log this anyway?</h2><p>${m.k?'Only one exercise was':'No exercises were'} done today.</p>`+row2(B('back','','Go back')+B('loganyway','','Log it anyway','ghost')+B('discard','','Don’t log it','ghost'));
+  } else if(m.t==='edit'){ const e=S.log.find(x=>x.id===m.id), d=m.d; h=`<h2 id="mt">Edit ${e.kind==='mobility'?'mobility day':'Workout '+e.letter}</h2><div class="field"><label for="ed">Date</label><input type="date" id="ed" value="${d.date}" max="${today()}" data-edate></div>`+
+      (e.kind==='workout'?`<div class="seg2">${[[false,'Full'],[true,'Short']].map(([v,l])=>`<button aria-pressed="${d.short===v}" data-act="eshort" data-v="${v}">${l}</button>`).join('')}</div>${PLAN.workouts[e.letter].ex.slice(0,d.short?2:5).map(id=>{ const r=d.ex[id]; const val=!r?'skip':r.hard?'hard':r.pain==='none'?'ok':r.pain+':'+(r.p||''); const P=(SWAPS[id]||[]).concat({id:'',label:'other'}); return `<div class="field"><label for="e-${id}">${esc(PLAN.ex[id].name)}</label><select id="e-${id}" data-eex="${id}">${[['ok','Went fine'],['hard','Too hard'],...P.map(p=>['mild:'+p.id,'Mild pain: '+p.label.toLowerCase()]),...P.map(p=>['too:'+p.id,'Too much pain: '+p.label.toLowerCase()]),['skip','Not done']].map(([v,l])=>`<option value="${v}" ${v===val?'selected':''}>${l}</option>`).join('')}</select></div>`; }).join('')}`:'')+
+      `<p class="small muted">Your level, next workout and tree update to match.</p>`+row2(B('esave','','Save changes')+B('edelete','',m.sure?'Tap again to delete':'Delete this entry','ghost'),B('close','','Cancel','plain'));
+  } else if(m.t==='restore'){ const w=d=>{ const n=d.log.filter(e=>e.kind==='workout'); return plural(n.length,'workout')+(n.length?', latest '+fmt(inOrder(n).pop().date):''); };
+    h=`<h2 id="mt">Restore this backup?</h2><p><b>Backup:</b> ${w(m.d)}</p><p><b>On this phone now:</b> ${w(S)}</p><p>The backup replaces what’s on this phone.</p>`+row2(B('restore','','Replace with backup'),B('close','','Cancel','plain')); }
+  return `<div class="modal-back"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1">${h}</div></div>`;
+}
+
+/* ---------- Screen ---------- */
+const TABS=[['workout','Workout'],['tree','Tree'],['log','Log'],['guide','Guide']];
+function render(){
+  const y=scrollY, f=document.activeElement, key=f&&f.dataset&&f.dataset.act?`[data-act="${f.dataset.act}"][data-v="${f.dataset.v||''}"]`:null, had=!!document.querySelector('.modal'), my=had?document.querySelector('.modal').scrollTop:0;
+  const live=S.draft&&S.draft.date>=addDays(today(),-1), work=UI.view==='workout'&&live&&!UI.later;
+  document.body.classList.toggle('working',!!work);
+  $('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${UI.view===k}" data-act="view" data-v="${k}">${l}</button>`).join('');
+  $('gear').setAttribute('aria-pressed',UI.view==='settings');
+  const st=replay(S.log);
+  $('app').innerHTML=UI.view==='tree'?treeView(st):UI.view==='log'?logView():UI.view==='guide'?guideView():UI.view==='settings'?settingsView():work?stepView():S.draft&&!live?resumeView():S.draft?`<section class="card"><h2>${S.draft.kind==='mobility'?'Mobility day':'Workout '+S.draft.letter} is paused</h2><p>Everything so far is saved.</p><div class="stack"><button class="btn big wide" data-act="resume">Continue</button></div></section>`:homeView(st);
+  $('app').classList.toggle('withbar',!!work); $('bar').innerHTML=work?barView():''; $('modal').innerHTML=modalView();
+  document.body.classList.toggle('modal-open',!!UI.modal); scrollTo(0,y);
+  if(UI.view==='tree'&&!UI.frame){ if(UI.shown) paint(...UI.shown); else paint(st.total,st.mobility); }
+  const mod=document.querySelector('.modal'); if(mod){ if(!had){ mod.focus(); $('toast').innerHTML=''; } else mod.scrollTop=my; } if(key&&(!mod||had)){ const el=document.querySelector((mod?'.modal ':'')+key); if(el) el.focus({preventScroll:true}); }
+}
+function toast(msg,undo){ clearTimeout(UI.toastT); $('toast').innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button data-act="undo">Undo</button>':''}</div>`; UI.toastT=setTimeout(()=>{ $('toast').innerHTML=''; },undo?8000:3500); }
+function confetti(){
+  if(calm()) return; const c=document.createElement('canvas'), W=innerWidth, H=innerHeight, k=Math.min(2,devicePixelRatio||1); c.className='confetti'; c.width=W*k; c.height=H*k; document.body.append(c); const x=c.getContext('2d'); x.scale(k,k);
+  const P=Array.from({length:110},(_,i)=>({x:W/2,y:H*.4,vx:(Math.random()-.5)*16,vy:-5-Math.random()*11,r:Math.random()*6,s:6+Math.random()*7,c:['#fbf9ef','#c98842','#50612a','#f3c14b','#e8809f'][i%5]})), t0=performance.now();
+  (function f(t){ const e=t-t0; x.clearRect(0,0,W,H); P.forEach(p=>{ p.vy+=.28; p.vx*=.985; p.x+=p.vx; p.y+=p.vy; p.r+=.12; x.save(); x.globalAlpha=Math.max(0,1-e/2800); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.beginPath(); x.ellipse(0,0,p.s,p.s*.5,0,0,7); x.fill(); x.restore(); }); if(e<2800) requestAnimationFrame(f); else c.remove(); })(t0);
+}
+
+/* Finishing the plan: about nine seconds of bursts from both sides and falling petals */
+function celebrate(){
+  if(calm()) return; const c=document.createElement('canvas'), W=innerWidth, H=innerHeight, k=Math.min(2,devicePixelRatio||1); c.className='confetti'; c.width=W*k; c.height=H*k; document.body.append(c); const x=c.getContext('2d'); x.scale(k,k);
+  const C=['#fbf9ef','#ffffff','#c98842','#6d8f3c','#f3c14b','#e8809f','#a98bd0'], P=[], R=Math.random, t0=performance.now(); let wave=0, petals=0;
+  const burst=(px,py,dir,n)=>{ for(let i=0;i<n;i++){ const a=dir+(R()-.5)*1.1, v=(.6+R()*.8)*Math.sqrt(H)*.62; P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:R()*6,vr:(R()-.5)*.35,s:5+R()*7,c:C[i%C.length],q:i%3,g:.26,d:.982}); } };
+  const T=[[0,W/2,H*.45,-1.57,130],[500,0,H*.8,-1.05,80],[500,W,H*.8,-2.09,80],[1500,0,H*.65,-1.05,80],[1900,W,H*.65,-2.09,80],[2900,W*.25,H*.5,-1.57,80],[3300,W*.75,H*.5,-1.57,80],[4400,0,H*.8,-1.05,90],[4400,W,H*.8,-2.09,90],[5400,W/2,H*.5,-1.57,150]];
+  (function f(t){ const e=t-t0; while(wave<T.length&&e>=T[wave][0]) burst(...T[wave++].slice(1));
+    if(e<6500) for(;petals<e/28;petals++) P.push({x:R()*W,y:-14,vx:(R()-.5)*1.2,vy:1.6+R()*1.6,r:R()*6,vr:(R()-.5)*.08,s:7+R()*6,c:C[petals%2],q:2,g:0,d:1,w:R()*6});
+    x.clearRect(0,0,W,H); const fade=Math.max(0,Math.min(1,(9000-e)/1500));
+    for(let i=P.length;i--;){ const p=P[i]; p.vy+=p.g; p.vx*=p.d; p.vy*=p.d; p.x+=p.vx+(p.w?Math.sin(e/420+p.w)*.8:0); p.y+=p.vy; p.r+=p.vr; if(p.y>H+30){ P.splice(i,1); continue; }
+      x.save(); x.globalAlpha=fade; x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.strokeStyle='rgba(120,110,80,.35)'; x.lineWidth=.6; x.beginPath(); if(p.q===0) x.rect(-p.s*.5,-p.s*.3,p.s,p.s*.6); else x.ellipse(0,0,p.s,p.s*(p.q===2?.5:.8),0,0,7); x.fill(); x.stroke(); x.restore(); }
+    if(e<9000) requestAnimationFrame(f); else c.remove(); })(t0);
+}
+
+/* ---------- Sound and keeping the screen on ---------- */
+let audio=null, wake=null;
+function wakeUp(){ try{ audio=audio||new (window.AudioContext||window.webkitAudioContext)(); if(audio.state!=='running') audio.resume(); }catch(e){} if(S.draft&&!wake&&navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{ wake=w; w.addEventListener('release',()=>{ wake=null; }); },()=>{}); }
+function releaseWake(){ if(wake) wake.release().catch(()=>{}); wake=null; }
+function beep(){ try{ const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime; o.frequency.value=740; g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+.5); o.connect(g).connect(audio.destination); o.start(); o.stop(t+.5); }catch(e){} }
+
+/* ---------- Taps ---------- */
+const PAIN_NOTE='You’ve reported pain on this exercise three sessions in a row. It’s worth asking your clinician about it.';
+function afterFlag(it,bad){ // show what happens next, using the same rules that will apply next time
+  const st=replay(S.log); arrive(st,S.draft.date); const r=Object.assign({v:it.plan.v,swap:it.plan.swap},it.res); applyResult(st,it.plan.id,r);
+  const q=prescribe(st,it.plan.id,{short:S.draft.kind==='short',fewer:0}), note=q.painNote&&!q.clinician?`<br><br>${PAIN_NOTE}`:'';
+  if(it.res.pain==='mild') return note?{ok:1,title:'Mild pain noted',text:PAIN_NOTE,pain:1}:null; q.sets=Math.max(q.sets>1?stepInfo().sets:1,1); const id=it.plan.id;
+  if(bad&&q.change&&!(it.plan.swap&&q.change===it.plan.change)) return {q,title:'Try this change',text:`<b>${esc(q.change)}.</b> It will also be set for the next two sessions.${note}`,use:'Use it now',pain:1};
+  if(bad) return {title:'Stop this one for today',text:q.v<it.plan.v?`Next time you’ll do the easier version: <b>${esc(PLAN.ex[id].levels[q.v-1][0])}</b>.`:'It stays at the first version next time.'+(q.clinician?' It has kept hurting, so ask your clinician about it.':'')+note,pain:1};
+  if(q.v<it.plan.v&&!it.plan.swap) return {q,title:'Going back one version',text:`Next time: <b>${esc(PLAN.ex[id].levels[q.v-1][0])}</b>. You can switch now if you like.`,use:'Switch now'};
+  return {ok:1,title:'Noted',text:'Next time will stay at this version or easier. More rest is always allowed when form slips.'};
+}
+function begin(kind){ const q=kind==='mobility'?null:pendingMild()[0]; if(q){ UI.modal={t:'mild',q,kind}; render(); return; }
+  if(kind!=='mobility'&&!canStart(replay(S.log),today()).ok) { render(); return; } if(kind==='short'&&!shortAllowed(replay(S.log))){ render(); return; } startDraft(kind); }
+const ACT={
+  view(v){ UI.view=v; UI.shown=null; cancelAnimationFrame(UI.frame); UI.frame=0; render(); scrollTo(0,0); },
+  start:begin, resume(){ UI.later=false; render(); }, later(){ UI.later=true; UI.modal=null; S.draft.timer=null; save(); releaseWake(); render(); },
+  next(){ go(1); }, back(){ if(UI.modal){ UI.modal=null; render(); } else go(-1); }, finish(){ const D=S.draft; D.done[D.at]=true; const k=D.items.filter((_,i)=>exDone(i)).length; if(D.kind!=='mobility'&&k<2){ UI.modal={t:'few',k}; save(); render(); } else logDraft(); }, loganyway(){ logDraft(); },
+  begin(){ S.draft.intro=false; save(); render(); scrollTo(0,0); }, skipstep(){ if(S.draft.at===S.draft.steps.length-1) ACT.finish(); else go(1); },
+  settings(){ if(UI.view==='settings') ACT.view(UI.prev||'workout'); else { UI.prev=UI.view; ACT.view('settings'); } }, replay:replayGrowth, logearly(){ logDraft(true); },
+  discard(){ const old=S.draft; UI.undo=()=>{ S.draft=old; UI.view='workout'; save(); }; S.draft=null; UI.modal=null; save(); releaseWake(); render(); toast('Discarded',true); },
+  set(){ completeSet(); save(); render(); }, hold(){ const f=stepInfo(); S.draft.timer={k:'hold',secs:f.secs,end:Date.now()+(f.secs+3)*1000}; save(); render(); },
+  stophold(){ S.draft.timer=null; save(); render(); }, skiprest(){ S.draft.timer=null; save(); render(); }, addrest(){ S.draft.timer.end+=15000; save(); tick(); },
+  modal(v){ UI.modal={t:v}; render(); }, close(){ UI.modal=null; render(); }, help(){ UI.modal={t:'help'}; render(); },
+  flag(v){ const it=item(), r=it.res; if(v==='clear'){ it.res={hard:false,pain:'none',p:null}; it.now=null; UI.modal=null; }
+    else if(v==='skip'){ it.skip=true; UI.modal=null; save(); ACT.skipstep(); return; }
+    else if(v==='hard'){ it.skip=false; it.res={hard:true,pain:'none',p:null}; UI.modal=Object.assign({t:'help',step:'offer'},afterFlag(it,false)); }
+    else UI.modal={t:'help',step:SWAPS[it.plan.id]?'where':'howbad',p:null}; save(); render(); },
+  where(v){ UI.modal={t:'help',step:'howbad',p:v||null}; render(); },
+  pain(v){ const it=item(); it.skip=false; it.res={hard:false,pain:v,p:UI.modal.p}; const n=v==='mild'&&afterFlag(it,false); if(v==='mild'&&n) UI.modal=Object.assign({t:'help',step:'offer'},n); else if(v==='mild'){ UI.modal=null; toast('Mild pain noted. Carry on with the same version.'); } else UI.modal=Object.assign({t:'help',step:'offer'},afterFlag(it,true)); save(); render(); },
+  usenow(){ item().now=UI.modal.q; S.draft.timer=null; UI.modal=null; save(); render(); scrollTo(0,0); },
+  stopex(){ UI.modal=null; if(S.draft.at===S.draft.steps.length-1) ACT.finish(); else go(1); },
+  retry(v){ S.log.push({id:newId(),kind:'retry',exercise:v,date:S.draft.date,ts:Date.now()}); const it=item(), st=replay(S.log); arrive(st,S.draft.date); it.plan=prescribe(st,v,{short:S.draft.kind==='short',fewer:0}); it.now=null; save(); render(); },
+  morning(v){ const {q,kind}=UI.modal, r=S.log.find(e=>e.id===q[0]).ex[q[1]]; r.asked=true; if(v==='no') r.pain='too'; UI.modal=null; save(); begin(kind); },
+  backup, snooze(){ S.snoozeAt=workouts().length; save(); render(); },
+  accent(v){ S.accent=v; save(); applyLook(); render(); }, theme(v){ S.theme=v||null; save(); applyLook(); render(); },
+  edit(v){ const e=S.log.find(x=>x.id===v); UI.modal={t:'edit',id:v,d:structuredClone(e)}; render(); },
+  eshort(v){ UI.modal.d.short=v==='true'; if(!UI.modal.d.short) PLAN.workouts[UI.modal.d.letter].ex.forEach((id,i)=>{ if(i>1&&!UI.modal.d.ex[id]) UI.modal.d.ex[id]={v:workVersion(replay(S.log.filter(e=>e.id!==UI.modal.id)),id),hard:false,pain:'none',p:null,swap:false}; }); render(); },
+  esave(){ const m=UI.modal, i=S.log.findIndex(x=>x.id===m.id), old=S.log[i]; if(!/^\d{4}-\d\d-\d\d$/.test(m.d.date)||m.d.date>today()){ toast('Pick a date up to today.'); return; }
+    if(m.d.kind==='workout'&&m.d.short) PLAN.workouts[m.d.letter].ex.slice(2).forEach(id=>delete m.d.ex[id]); S.log[i]=m.d; UI.undo=()=>{ S.log[S.log.findIndex(x=>x.id===m.id)]=old; save(); }; UI.modal=null; save(); render(); toast('Changes saved',true); },
+  edelete(){ const m=UI.modal; if(!m.sure){ m.sure=true; render(); return; } const old=S.log; S.log=S.log.filter(x=>x.id!==m.id); UI.undo=()=>{ S.log=old; save(); }; UI.modal=null; save(); render(); toast('Entry deleted',true); },
+  undo(){ const u=UI.undo; UI.undo=null; $('toast').innerHTML=''; if(u){ u(); render(); toast('Undone'); } },
+  restore(){ const old=S; S=UI.modal.d; S.savedAt=old.savedAt; UI.modal=null; UI.undo=()=>{ const t=S.savedAt; S=old; S.savedAt=t; save(); applyLook(); }; save(); applyLook(); render(); toast('Backup restored',true); },
+  update(){ location.reload(); }
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; if(S.draft||b.dataset.act==='start') setTimeout(wakeUp,0); ACT[b.dataset.act](b.dataset.v); });
+document.addEventListener('change',e=>{ const t=e.target, d=t.dataset;
+  if(d.restore!==undefined){ readBackup(t.files[0]); t.value=''; } else if(d.edate!==undefined) UI.modal.d.date=t.value;
+  else if(d.eex){ const m=UI.modal, x=m.d.ex, old=x[d.eex]||{v:workVersion(replay(S.log.filter(e=>e.id!==m.id)),d.eex),swap:false}; if(t.value==='skip') delete x[d.eex]; else { const [p,w]=t.value.split(':'); x[d.eex]={v:old.v,swap:!!old.swap,hard:p==='hard',pain:p==='mild'||p==='too'?p:'none',p:w||null,asked:true}; } } });
+document.addEventListener('toggle',e=>{ const k=e.target.dataset&&e.target.dataset.key; if(k) UI.open[e.target.open?'add':'delete'](k); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&UI.modal){ UI.modal=null; render(); } });
+addEventListener('resize',()=>{ if(UI.view==='tree'&&!UI.frame){ const st=replay(S.log); paint(st.total,st.mobility); } });
+function tick(){ const t=S.draft&&S.draft.timer; if(!t) return; if(Date.now()>=t.end){ timerEnd(); return; } const x=timerLeft(), a=$('tt'); if(a){ a.textContent=x.text; $('tl').textContent=x.label; } }
+setInterval(tick,250);
+
+/* ---------- Offline and updates ---------- */
+let lastDay=today(), lastCheck=0;
+async function checkUpdate(){
+  if(!('caches' in window)||Date.now()-lastCheck<60000) return; lastCheck=Date.now();
+  try{ const hit=await caches.match('./'); if(!hit) return; const now=await hit.text(), r=await fetch('index.html?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const live=await r.text();
+    if(live!==now&&live.includes('id="app"')){ const c=await caches.open('magnolia'); await c.put('./',new Response(live,{headers:{'Content-Type':'text/html; charset=utf-8'}})); $('update').innerHTML='<section class="card soft wrapx"><div class="row between"><b>An update is ready.</b><button class="btn small" data-act="update">Update now</button></div></section>'; } }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; tick(); if(today()!==lastDay){ lastDay=today(); if(!UI.modal) render(); } if(S.draft) wakeUp(); checkUpdate(); });
+if('serviceWorker' in navigator&&/^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>checkUpdate(),()=>{});
+load().then(()=>{ applyLook(); render(); });
+
+</script>
+</body>
+</html>
